@@ -1,0 +1,360 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perceiving the World for Manipulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, calm and plain, the way robotics papers present themselves
+   IDEA the Nerfies-style project page: centered title block, a short publication timeline, teaser, abstract, then one story top to bottom
+   PICTURE the lab-mapping teaser video under the title block
+   COLOUR white page, charcoal text, one link blue, soft grey panels
+   TYPE Noto Sans throughout
+   LAYOUT one centered column, 960px media and 800px text; same order on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--link:light-dark(#3273dc,#8ab4ff);--btn:light-dark(#363636,#e6e8ee);--btnink:light-dark(#ffffff,#111318);--soft:light-dark(#f5f5f5,#1b1e27);--rule:light-dark(#e3e3e3,#2b303c);--hi:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img,video{max-width:100%;display:block}
+.note{background:var(--soft);color:var(--mute);font-size:13.5px;padding:8px 16px;text-align:center}
+.note b{color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.text{max-width:800px;margin:0 auto}
+header{padding:clamp(36px,6vw,72px) 0 8px;text-align:center}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--head);margin:0 0 18px;font-weight:700;text-wrap:balance}
+.authors{font-size:clamp(16px,2vw,19px);margin:0 0 6px}
+.authors a,.authors span{white-space:nowrap}
+.authors sup{font-size:.62em}
+.affil{color:var(--mute);margin:0 0 4px;font-size:16px}
+.venue{font-size:17px;margin:6px 0 0;color:var(--head);font-weight:500}
+.prior{font-size:14.5px;color:var(--mute);margin:8px auto 0;max-width:680px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:500;font-size:15.5px}
+.btn:hover{text-decoration:none;opacity:.85}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.teaser{margin:28px 0 8px}
+.teaser video{width:100%;border-radius:6px;background:#000}
+.lede{text-align:center;font-size:17px;margin:12px auto 0;max-width:760px}
+section{padding:clamp(30px,5vw,52px) 0 0}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.2;color:var(--head);text-align:center;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:20px;color:var(--head);margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.abs p{text-align:justify;hyphens:auto}
+figure{margin:22px 0 26px}
+figure img,figure video{width:100%;border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;text-align:center;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pair figure{margin:12px 0 18px}
+.math{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center;font-size:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;white-space:nowrap}
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;margin:0 auto;font-size:15.5px;min-width:min(100%,520px)}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--hi);font-weight:600}
+.tcap{font-size:15px;color:var(--mute);text-align:center;margin:0 0 8px}
+.tcap b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+pre{background:var(--soft);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:6px;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.cite-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.cite-h h2{margin:0;text-align:left}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--btn);background:transparent;color:var(--ink);font:500 15px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btn);color:var(--btnink)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:clamp(40px,6vw,64px);padding:26px 0 36px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.abs p{text-align:left}table{font-size:14px}th,td{padding:7px 8px}}
+.pubs{max-width:760px;margin:18px auto 0;text-align:left;border-top:1px solid var(--rule)}
+.pub{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:11px 2px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.5}
+.pub .yr{font-weight:600;color:var(--head);font-variant-numeric:tabular-nums}
+.pub .what{color:var(--mute);display:block;margin-top:2px}
+.pub .t{color:var(--head)}
+.eq{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center}
+.eq math{font-size:20px}
+@media(max-width:640px){.pub{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+{% include topbar.html width="960px" %}
+
+
+
+<div class="wrap">
+  <header>
+    <h1>Perceiving and Understanding the World for Manipulation</h1>
+    <p class="authors"><span><b>Raymond Kim</b>,</span> <span>Carol C. Young,</span> <span>Calvin Stahoviak,</span> <span>Andrew Steyer,</span> <span>Jonathon E. Slightam</span></p>
+    <p class="affil">Sandia National Laboratories</p>
+    <div class="btns">
+      <a class="btn" href="https://doi.org/10.1109/AIM55361.2024.10637056"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5"/></svg>AIM 2024</a>
+      <a class="btn" href="https://doi.org/10.1115/1.4069647"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5"/></svg>ASME Letters 2026</a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zm3 4v2h10V8zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg>BibTeX</a>
+    </div>
+  </header>
+
+  <div class="teaser">
+    <video src="media/scene-mapping.mp4" poster="media/scene-mapping-poster.jpg" muted loop playsinline data-auto aria-label="The robot maps a lab and labels doors, hinges, handles, drawers, handwheels and pipes"></video>
+    <p class="lede"><b>A robot should know not just where a door, drawer, or valve is, but how it moves.</b> Here the robot maps a lab and labels the parts that decide that: hinges, handles, handwheels, rails, and pipes (2x speed).</p>
+  </div>
+
+  <section class="abs">
+    <h2>Abstract</h2>
+    <div class="text">
+      <p>Robots that work in places built for people have to deal with things that move in specific ways: doors on hinges, drawers on rails, valves on stems. This project builds a pipeline that turns a single RGB-D view into a model the robot can act on. It first finds and tracks the parts that define a mechanism. A physics-informed network then estimates the object's constraint: the directions it can and cannot move. To cover many mechanisms with one model, an SE(3)-equivariant graph network reads the parts as a graph. Trained only on synthetic data, it infers the constraint type and motion axis of eight real mechanisms with a mean axis error of 2.6°. The robot then turns these estimates into a stable impedance model for each object, and refines that model through interaction.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Knowing where is not enough</h2>
+    <div class="text">
+      <p>A handwheel turns about its stem. A whiteboard swings on its hinges. A block on a rail slides one way only. Most perception work stops at an object's pose, but to plan a safe motion the robot also needs its constraint: the directions it can move and the directions it cannot. Pushing against a constraint can damage the robot, the object, or both.</p>
+    </div>
+    <figure>
+      <img src="media/pipe-valve-estimate.jpg" alt="Robot view of a pipe valve with the handwheel's rotation axis and the estimated constraint matrix">
+      <figcaption><b>A pipe valve, as the robot sees it.</b> The detections are at the top left. The handwheel turns about the blue axis, and the estimated constraint matrix is at the bottom right.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Seeing the parts that define motion</h2>
+    <div class="text">
+      <p>A mechanism's constraint is set by its parts. A valve turns about the line from its handwheel to its pipe, and a block slides along its rods. So the robot looks for those parts, not just whole objects: hinges, handles, levers, joints, rails, and handwheels.</p>
+      <p>A detector labels each part in the RGB image. Segmentation then pulls out each part's points from the depth image using surface normals, edges, and region growing, with no learned segmentation network. On a GPU it runs at 10 to 30 Hz, more than twice as fast as foundation models such as SAM2.</p>
+      <p>Each part is fit with a primitive shape (box, cylinder, sphere, or plane), and ICP refines its pose. Mass and inertia come from the shape's volume and a density prior for its class. A Kalman filter tracks each part's centroid through occlusions, and clustering groups the parts into assemblies, such as a door with its hinges and handle.</p>
+    </div>
+    <figure>
+      <img src="media/pipeline.jpg" alt="Pipeline: RGB-D detection, instance segmentation, centroid tracking, constraint estimation, output in the robot frame">
+      <figcaption><b>From image to constraint.</b> Detection, segmentation, and centroid tracking feed the constraint estimator, which reports in the robot's frame.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Describing motion with six numbers</h2>
+    <div class="text">
+      <p>Each object gets a diagonal constraint matrix. The first three entries cover sliding along x, y, and z, and the last three cover turning about them. A 0 means the object moves freely in that direction. A 1 means it cannot.</p>
+      <div class="math">Λ = diag(λ<sub>x</sub>, λ<sub>y</sub>, λ<sub>z</sub>, λ<sub>rx</sub>, λ<sub>ry</sub>, λ<sub>rz</sub>)</div>
+      <p class="tcap"><b>Table 1.</b> Constraint vectors for three mechanisms.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Motion</th><th>λ</th></tr></thead>
+          <tbody>
+            <tr><td>Linear rail</td><td>Slides along x</td><td class="mono">[0 1 1 1 1 1]</td></tr>
+            <tr><td>Whiteboard</td><td>Turns about y</td><td class="mono">[1 1 1 1 0 1]</td></tr>
+            <tr><td>Pipe valve</td><td>Turns about x</td><td class="mono">[1 1 1 0 1 1]</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>When the robot sees an object at an angle, the vector rotates with it. A rail turned 45° about z becomes <span class="mono">[−0.707 0.707 1 1 1 1]</span>, and the motion axis can be read straight from the vector.</p>
+    </div>
+    <figure>
+      <img src="media/rotated-constraint.jpg" alt="A constraint direction rotating with the object relative to the robot">
+      <figcaption><b>Rotated constraints.</b> The constraint direction turns with the object, relative to the robot.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Learning constraints from synthetic data</h2>
+    <div class="text">
+      <p>The first estimator is a physics-informed network. It reads a constraint type and two displacement vectors, from the object to its constraint parts: for the valve, the handwheel and the pipe; for the rail, the bearings and the rods. It has 7 hidden layers of 1024 units and outputs the six-number constraint vector. A norm term in the loss keeps that vector the same length at any orientation, so the structure of the constraint model shapes training.</p>
+      <p>It trains only on synthetic data: 56,771,736 samples with varied geometry, joint types, sensor noise up to ±0.05 m, and orientations, generated in under 30 minutes.</p>
+    </div>
+    <figure>
+      <img src="media/pinn-architecture.png" alt="Network diagram: seven inputs, seven hidden layers of 1024 units, six outputs">
+      <figcaption><b>Physics-informed network.</b> A constraint type and two displacement vectors in, the six-number constraint vector out.</figcaption>
+    </figure>
+    <div class="text">
+      <p>On a Kinova Gen3 arm with a RealSense camera, the network looked at a rail, a hinged whiteboard, and a pipe valve, each turned to 0°, 30°, 60°, and 90°, with 100 runs per case. The full pipeline ran at 10 Hz on one GPU.</p>
+    </div>
+    <figure>
+      <img src="media/hardware-setups.jpg" alt="Photos of the linear rail, hinged whiteboard and pipe valve with the Kinova arm">
+      <figcaption><b>Test mechanisms.</b> A linear rail, a whiteboard on hinges, and a pipe valve.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/estimates.jpg" alt="Estimated motion axes for the rail, whiteboard and pipe valve in RViz">
+      <figcaption><b>Estimated motion axes.</b> The dashed line and arrow show each estimated axis.</figcaption>
+    </figure>
+    <div class="text">
+      <p class="tcap"><b>Table 2.</b> Mean error of the estimated motion axis, in degrees.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Orientation</th><th class="n">Linear rail</th><th class="n">Whiteboard</th><th class="n">Pipe valve</th></tr></thead>
+          <tbody>
+            <tr><td>0°</td><td class="n">2.32</td><td class="n">1.46</td><td class="n">0.98</td></tr>
+            <tr><td>30°</td><td class="n">0.12</td><td class="n">2.48</td><td class="n">4.71</td></tr>
+            <tr><td>60°</td><td class="n">1.19</td><td class="n">3.75</td><td class="n hi">6.38</td></tr>
+            <tr><td>90°</td><td class="n">1.15</td><td class="n">1.31</td><td class="n">3.55</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The mean axis error stayed under 5° in 11 of 12 cases, and the best single estimate was off by 0.003°. The largest errors trace back to centroid tracking: when part centroids drift, the inputs no longer describe the axis well.</p>
+    </div>
+    <figure>
+      <img src="media/error-boxplots.png" alt="Box plots of absolute error for each constraint component, mechanism and orientation">
+      <figcaption><b>Error by component.</b> Absolute error of each of the six constraint components, for each mechanism and orientation.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>One network for many mechanisms</h2>
+    <div class="text">
+      <p>The physics-informed network worked, but it had three limits. The constraint type had to be given to it. Each new class of mechanism needed its own setup. And it trained only on rotations about the vertical axis, so a tilted mechanism was outside what it had seen. Real rooms hold doors, drawers, valves, levers, and breaker boxes at every angle, so this does not scale.</p>
+      <p>All of these mechanisms share one structure: parts connected by joints. That makes a graph the natural input. Each detected part becomes a node with two facts: its role (hinge, handle, bearing, and 16 others) and its 3D centroid. A drawer has three nodes, and a breaker box or a valve has five. Every pair of parts in a mechanism shares an edge. Each edge carries the distance between the two parts and the pair of roles, because a hinge-to-hinge edge says much more about the axis than a hinge-to-door edge.</p>
+      <p>The network is SE(3)-equivariant: if the whole scene rotates, the predicted axis rotates with it, exactly. This comes from the architecture, not from training data. Each node keeps two kinds of features, plain numbers that do not change under rotation and 3D vectors that rotate with the scene. Over three rounds of message passing, each part updates both from its neighbors. The constraint type comes from the plain numbers, so it cannot depend on viewpoint. The axis comes from the vectors, read out in a way that treats an axis and its reverse as the same line. The six-number constraint vector then follows from the type and the axis by the rules of Table 1, so it is always mechanically consistent.</p>
+      <p>Some axes are hidden inside the hardware, like a valve's stem or a drawer's rails. For these, the robot adds two virtual joint nodes, placed on either side of the part along its surface normal. They join message passing like any other node.</p>
+      <p>The network never sees real data in training. It learns from 100,000 synthetic graphs across 12 mechanism setups. The position noise on each role matches what the real detector shows for that role, from 0.2 mm to 16 mm. Each graph gets a random 3D rotation, and random nodes are dropped to mimic missed detections.</p>
+    </div>
+    <figure>
+      <img src="media/gnn-mechanisms.jpg" alt="Inferred axes on a door, a drawer, a breaker box and a valve">
+      <figcaption><b>One network, four kinds of motion.</b> Inferred constraint type and axis for a door, a drawer, a breaker box, and a valve, with no per-class retraining.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Eight real mechanisms</h2>
+    <div class="text">
+      <p>The test set has eight real mechanisms: two curvilinear, two prismatic, and four revolute. The arm looked at each one from 30 poses, for 240 real views. Each view was then rotated 1,000 times at random to test equivariance, for 240,240 trials in all.</p>
+    </div>
+    <figure>
+      <video src="media/mechanisms-montage.mp4" poster="media/mechanisms-montage-poster.jpg" muted loop playsinline data-auto aria-label="The graph network infers motion axes on eight real mechanisms"></video>
+      <figcaption><b>The eight test mechanisms.</b> Door, drawer, handwheel valve, breaker box, lever valve, whiteboard, linear rail, and cabinet, each with its inferred axis (3x speed).</figcaption>
+    </figure>
+    <div class="text">
+      <p class="tcap"><b>Table 3.</b> Graph network results on real sensor data. Axis error is the mean over 30 views, in degrees. λ match is the share of trials where all six constraint entries are within 0.05 of the truth.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Constraint type</th><th class="n">Axis error (°)</th><th class="n">λ match</th></tr></thead>
+          <tbody>
+            <tr><td>Whiteboard</td><td>Revolute</td><td class="n">0.16</td><td class="n">100.0%</td></tr>
+            <tr><td>Door</td><td>Curvilinear</td><td class="n">1.07</td><td class="n">99.6%</td></tr>
+            <tr><td>Cabinet</td><td>Curvilinear</td><td class="n">1.47</td><td class="n">99.4%</td></tr>
+            <tr><td>Drawer</td><td>Prismatic</td><td class="n">3.05</td><td class="n">98.7%</td></tr>
+            <tr><td>Breaker box</td><td>Revolute</td><td class="n">3.46</td><td class="n">98.7%</td></tr>
+            <tr><td>Linear rail</td><td>Prismatic</td><td class="n">3.71</td><td class="n">98.6%</td></tr>
+            <tr><td>Lever valve</td><td>Revolute</td><td class="n">3.72</td><td class="n">98.6%</td></tr>
+            <tr><td>Handwheel valve</td><td>Revolute</td><td class="n">4.46</td><td class="n">98.3%</td></tr>
+            <tr><td><b>Overall</b></td><td></td><td class="n"><b>2.64</b></td><td class="n"><b>98.9%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The network also picked the right constraint type at a high rate, above 95% on every mechanism.</p>
+      <p>The errors fall into two groups. Where the joints are visible, like the hinges of a door, cabinet, or whiteboard, the error is under 1.5°. Where the axis comes from virtual joints, the error is 3 to 5°. That gap comes from perception, not the network: the surface normals that place the virtual joints are themselves off by about 4 to 5° on the valves, and the network partly corrects this from the other parts.</p>
+      <p>Rotation does not change the answer. For seven of the eight mechanisms, the error across 1,000 random rotations varies by about 0.00001°. The drawer is the exception. Its graph is symmetric, so the start of the axis readout can flip on some rotations, which raises its mean error.</p>
+      <p>A hand-coded rule that already knows which parts define each axis does slightly better on the door (0.95°) and the cabinet (1.33°). The network does better on the linear rail (3.71° against 5.70°), where the short gap between bearing and rail makes a two-part rule noisy. The network needs no rule per mechanism, and a new mechanism needs only new synthetic data.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>From constraints to a mechanical model</h2>
+    <div class="text">
+      <p>As the robot maps a room, every object becomes a node in a scene graph. Each node stores what was observed (class, shape, size, mass) and what was inferred (constraint type, axis, and allowed motion). New views refine the estimates, and tracking carries objects through occlusion.</p>
+      <p>From each node, the robot builds a linear impedance model for control:</p>
+      <div class="eq"><math display="block" aria-label="M eff times x double dot plus D eff times x dot plus K eff times x minus x eq equals F ext"><msub><mi>M</mi><mtext>eff</mtext></msub><mover accent="true"><mi>x</mi><mo>¨</mo></mover><mo>+</mo><msub><mi>D</mi><mtext>eff</mtext></msub><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>+</mo><msub><mi>K</mi><mtext>eff</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mtext>eq</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>F</mi><mtext>ext</mtext></msub></math></div>
+      <ul>
+        <li><b>Mass</b> comes from the fitted shape's volume times a density prior.</li>
+        <li><b>Stiffness</b> comes from the constraint: stiff across the axis, free along it.</li>
+        <li><b>Damping</b> is chosen for critical damping against a worst case, where the environment acts as a lossless spring. That keeps contact stable.</li>
+      </ul>
+      <p>Free objects keep a full 6-DoF model. Constrained objects are projected onto their axis, with inertia kept in the other directions.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Updating the model through interaction</h2>
+    <div class="text">
+      <p>Vision gives the robot a first guess. Touch makes it better. When the robot starts to push, pull, or lift an object, it measures the force and torque at its wrist and tracks its own motion. It removes the sensor offset at that moment, so only the object's load remains.</p>
+      <p>Six recursive least-squares fits, one per axis, then estimate mass, damping, and stiffness from force, velocity, acceleration, and deflection. Recursive least squares updates the fit with each new sample instead of starting over. The estimates lock once the fit error stays small, and unlock if the error jumps, for example when the robot picks up a different object.</p>
+      <p>In the full system, a motion planner and an impedance controller read from this model, and the controller retunes as the model updates.</p>
+    </div>
+    <figure>
+      <video src="media/model-learning.mp4" poster="media/model-learning-poster.jpg" muted loop playsinline data-auto aria-label="The bottle's estimated mass changes from the visual guess to a measured value after the robot grasps it"></video>
+      <figcaption><b>From a visual guess to a measured model.</b> From vision alone, the bottle's estimated mass (M) is 0.23 kg. Once the robot picks it up, the estimate moves to about 1.4 kg.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Limitations and next steps</h2>
+    <div class="text">
+      <p>The visual estimates are only as good as detection and surface normals. For mechanisms with hidden axes, better normals would cut the error directly, with no change to the network. Each mechanism type was tested with one physical example, so the next test is doors, drawers, and valves of other sizes. The graph network also assumes one joint per mechanism; coupled or multi-joint mechanisms need a new constraint model and new synthetic data.</p>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <div class="text">
+      <div class="cite-h"><h2>BibTeX</h2><button class="copy" id="copyBib" type="button">Copy</button></div>
+<pre><code id="bib">@article{kim2026constraint,
+  title   = {Perceived Constraint Identification Using Physics Informed Deep Neural Networks},
+  author  = {Kim, Raymond and Stahoviak, Calvin and Young, Carol C. and Slightam, Jonathon E.},
+  journal = {ASME Letters in Dynamic Systems and Control},
+  volume  = {6},
+  number  = {1},
+  pages   = {011008},
+  year    = {2026},
+  doi     = {10.1115/1.4069647}
+}
+
+@inproceedings{young2024rapid,
+  title     = {Rapid Constrained Object Motion Estimation based on Centroid Localization of Semantically Labeled Objects},
+  author    = {Young, Carol and Stahoviak, Calvin and Kim, Raymond and Slightam, Jonathon E.},
+  booktitle = {IEEE/ASME International Conference on Advanced Intelligent Mechatronics (AIM)},
+  pages     = {791--798},
+  year      = {2024},
+  doi       = {10.1109/AIM55361.2024.10637056}
+}</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Acknowledgments</h2>
+    <div class="text">
+      <p>Thanks to Daniel McArthur, Steven Spencer, Brian McGuigan, and Stephen P. Buerger of Unmanned Systems and Autonomy R&amp;D at Sandia National Laboratories.</p>
+      <p class="fine">This work was supported by the Laboratory Directed Research and Development program at Sandia National Laboratories, a multimission laboratory managed and operated by National Technology and Engineering Solutions of Sandia LLC, a wholly owned subsidiary of Honeywell International Inc., for the U.S. Department of Energy's National Nuclear Security Administration under contract DE-NA0003525.</p>
+    </div>
+  </section>
+
+  <footer>Layout follows the Nerfies project page template.</footer>
+</div>
+
+<script>
+{
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-auto]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }
+    }, { threshold: 0.35 });
+    vids.forEach(v => vio.observe(v));
+  } else {
+    vids.forEach(v => { v.controls = true; });
+  }
+  const b = document.getElementById('copyBib');
+  const code = document.getElementById('bib');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(code);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Selected, press Ctrl+C';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2500);
+  });
+}
+</script>
+</body>
+</html>

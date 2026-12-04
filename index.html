@@ -1,0 +1,103 @@
+---
+layout: default
+title: Raymond Kim, Robotics
+---
+<!-- Homepage. Edit the bio here. Cards, papers, talks and honors come from the files in _data/. -->
+
+<section class="hero" id="about">
+  <div class="wrap">
+    <div>
+      <h1>Raymond Kim, Ph.D.</h1>
+      <p class="role">{{ site.role }}</p>
+      <div class="bio">
+        <p>I work at Sandia National Laboratories, in Unmanned Systems and Autonomy R&amp;D.</p>
+        <p>I'm passionate about dexterous, contact-rich manipulation: robots that perceive how objects move, control how hard they touch, and learn skills that hold up on real hardware.</p>
+        <p>I earned my Ph.D. in Robotics at Georgia Tech, advised by Prof. Anirban Mazumdar. Outside the lab, you'll usually find me at the gym or deep in a game.</p>
+      </div>
+      <div class="links">
+        <a class="btn" href="mailto:{{ site.email }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm2 2v.5l7 4.4 7-4.4V7zm14 2.9-7 4.4-7-4.4V17h14z"/></svg>Email</a>
+        <a class="btn ghost" href="{{ site.scholar | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9zm-6.5 8.9V15c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-3.1L12 15.5z"/></svg>Google Scholar</a>
+        <a class="btn ghost" href="{{ site.linkedin }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1.8 6.9V18h2.6V9.9zM7.1 5.6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM10.2 9.9V18h2.6v-4.3c0-1.1.4-2 1.6-2 1.1 0 1.3 1 1.3 2.1V18h2.6v-4.7c0-2.4-.6-3.6-3-3.6a2.7 2.7 0 0 0-2.5 1.3V9.9z"/></svg>LinkedIn</a>
+        <a class="btn ghost" href="{{ site.cv | relative_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5M8 13h8v1.6H8zm0 3.4h8V18H8z"/></svg>CV (PDF)</a>
+      </div>
+      <p class="email">{{ site.email }}</p>
+    </div>
+    <figure class="photo">
+      <img src="{{ '/media/raymond.jpg' | relative_url }}" alt="Raymond sitting cross-legged on a cart, holding a game controller, next to his Ph.D. robot" width="720" height="1290">
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="sub">From mechanisms to learned skills, in the order I did them.</p>
+    <div class="cards">
+{% for c in site.data.projects %}
+      <a class="card" href="{{ '/projects/' | append: c.slug | append: '/' | relative_url }}">
+        <div class="media">
+          {%- if c.video -%}
+          <video src="{{ '/media/cards/' | append: c.video | relative_url }}" poster="{{ '/media/cards/' | append: c.image | relative_url }}" muted loop playsinline preload="none" data-auto aria-label="{{ c.alt | escape }}"></video>
+          {%- else -%}
+          <img{% if c.fit %} class="fit"{% endif %} src="{{ '/media/cards/' | append: c.image | relative_url }}" alt="{{ c.alt | escape }}" loading="lazy">
+          {%- endif -%}
+          {%- if c.soon -%}<span class="soon">Coming soon</span>{%- endif -%}
+        </div>
+        <div class="cbody">
+          <p class="meta">{{ c.meta }}</p>
+          <h3>{{ c.title }}</h3>
+          <p class="tag">{{ c.tagline }}</p>
+          {%- if c.key %}<p class="key">{{ c.key }}</p>{% endif %}
+        </div>
+      </a>
+{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="publications">
+  <div class="wrap pubs">
+    <h2>Publications</h2>
+    <p class="sub">Full list on <a href="{{ site.scholar | escape }}">Google Scholar</a>.</p>
+{% assign groups = "journal:Journal articles|conference:Conference papers|report:Technical report" | split: "|" %}
+{% for g in groups %}
+  {% assign parts = g | split: ":" %}
+  {% assign items = site.data.publications | where: "type", parts[0] %}
+  {% if items.size > 0 %}
+    <h3>{{ parts[1] }}</h3>
+    <ol>
+    {% for p in items %}
+      <li><span class="id">{{ p.id }}</span><span>{{ p.authors | replace: "R. Kim", "<b>R. Kim</b>" }}. <span class="t">{{ p.title }}.</span> <span class="v">{{ p.venue }}</span>, {{ p.details }}.
+        {%- if p.links %} <span class="lk">
+          {%- for l in p.links -%}
+            {%- assign first = l.url | slice: 0 -%}
+            <a href="{% if first == '/' %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}">{{ l.label }}</a>
+          {%- endfor -%}
+        </span>{% endif %}</span></li>
+    {% endfor %}
+    </ol>
+  {% endif %}
+{% endfor %}
+  </div>
+</section>
+
+<section class="band" id="talks">
+  <div class="wrap two">
+    <div>
+      <h2>Talks and media</h2>
+      <ul>
+      {% for t in site.data.talks %}
+        <li><span class="when">{{ t.when }}</span>{% if t.url %}<a href="{{ t.url }}">"{{ t.title }}."</a>{% else %}"{{ t.title }}."{% endif %} {{ t.where }}</li>
+      {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2>Honors</h2>
+      <ul>
+      {% for h in site.data.honors %}
+        <li><span class="when">{{ h.year }}</span>{{ h.text }}</li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>

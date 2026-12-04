@@ -1,0 +1,20 @@
+# Site settings. Edit these, push, and GitHub rebuilds the site.
+title: Raymond Kim
+description: Roboticist working on dexterous, contact-rich manipulation.
+role: Roboticist · Mechanical Engineer · Senior Member of Technical Staff, Sandia National Laboratories
+
+email: rsk@gatech.edu
+scholar: https://scholar.google.com/citations?user=GZaBX0gAAAAJ&hl=en
+linkedin: https://www.linkedin.com/in/raymond-s-k/
+cv: /Raymond_Kim_CV.pdf
+
+# For a repo named <username>.github.io, leave baseurl empty.
+# For any other repo name, set baseurl to "/<repo-name>".
+url: ""
+baseurl: ""
+
+exclude:
+  - README.md
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock

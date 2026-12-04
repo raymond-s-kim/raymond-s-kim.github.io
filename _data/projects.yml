@@ -1,0 +1,70 @@
+# Homepage project cards, shown in this order.
+# Fields:
+#   slug     folder name under projects/
+#   video    card clip in media/cards/ (optional; plays when scrolled into view)
+#   image    card image in media/cards/ (used as the video poster, or alone)
+#   fit      true shows the whole image on white instead of filling the card
+#   soon     true adds a "Coming soon" badge
+#   key      one bold result line (optional)
+
+- slug: whiffletree
+  title: Dual-Arm Whiffletree Gripper
+  meta: 2018–2020 · Georgia Tech, with GTRI · ASME JMR
+  tagline: Two robot arms share one load, with no force control.
+  key: 7 kg box moved by two arms rated for 5 kg each
+  video: whiffletree.mp4
+  image: whiffletree.jpg
+  alt: Two robot arms carry a box together with the whiffletree gripper
+
+- slug: adaptive-mobility
+  title: Robots That Change Their Own Shoes
+  meta: 2018–2023 · Ph.D. thesis, Georgia Tech · ICRA, JMR, AIM · IEEE Spectrum
+  tagline: A mobile robot that swaps its own wheels, legs, and anchors with its arm.
+  key: Pulls 265 kg on concrete, 38× its own mass
+  video: mobility.mp4
+  image: mobility.jpg
+  alt: The mobile robot swaps its wheels for legs with its own arm
+
+- slug: constraint-id
+  title: Seeing How Things Move
+  meta: 2023–2026 · Sandia · AIM, ASME Letters DSC
+  tagline: From one RGB-D view to a control-ready model of doors, drawers, and valves.
+  key: One graph network across eight real mechanisms
+  video: perception.mp4
+  image: perception.jpg
+  alt: The robot maps a lab and labels hinges, handles, handwheels and pipes
+
+- slug: thumb-impedance
+  title: A Gentler Robotic Thumb
+  meta: 2025–2026 · Sandia · MECC 2026
+  tagline: Model-based impedance control for a worm-driven dexterous thumb.
+  key: 6 to 13× less steady-state error, about 2× faster
+  video: thumb.mp4
+  image: thumb.jpg
+  alt: Position control squeezes a bottle while impedance control holds it gently
+
+- slug: artisanal-workcell
+  title: Two Hands for Artisanal Assembly
+  meta: 2026 · Sandia
+  tagline: A bimanual dexterous workcell with agentic capabilities.
+  image: workcell.jpg
+  fit: true
+  soon: true
+  alt: Render of two robot arms with two dexterous hands
+
+- slug: active-verification
+  title: Taking a Second Look
+  meta: 2025–2026 · Sandia
+  tagline: A legged robot that checks a flagged object from new viewpoints before it raises an alarm.
+  image: verification.jpg
+  soon: true
+  alt: Spot checks a flagged gun from three viewpoints and dismisses it
+
+- slug: sandia-hand
+  title: Teaching the Sandia Hand to Turn Things
+  meta: 2025–present · Sandia
+  tagline: Sim-to-real reinforcement learning for in-hand reorientation on an open-source, cable-driven hand.
+  video: sandia-hand.mp4
+  image: sandia-hand.jpg
+  soon: true
+  alt: In simulation, the Sandia Hand turns a cube to a target orientation

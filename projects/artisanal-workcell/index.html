@@ -1,0 +1,155 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bimanual Dexterous Workcell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE academic project page, calm and plain, the way robotics papers present themselves
+   IDEA the Nerfies-style project page: centered title block, a short publication timeline, teaser, abstract, then one story top to bottom
+   PICTURE the lab-mapping teaser video under the title block
+   COLOUR white page, charcoal text, one link blue, soft grey panels
+   TYPE Noto Sans throughout
+   LAYOUT one centered column, 960px media and 800px text; same order on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--link:light-dark(#3273dc,#8ab4ff);--btn:light-dark(#363636,#e6e8ee);--btnink:light-dark(#ffffff,#111318);--soft:light-dark(#f5f5f5,#1b1e27);--rule:light-dark(#e3e3e3,#2b303c);--hi:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img,video{max-width:100%;display:block}
+.note{background:var(--soft);color:var(--mute);font-size:13.5px;padding:8px 16px;text-align:center}
+.note b{color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.text{max-width:800px;margin:0 auto}
+header{padding:clamp(36px,6vw,72px) 0 8px;text-align:center}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--head);margin:0 0 18px;font-weight:700;text-wrap:balance}
+.authors{font-size:clamp(16px,2vw,19px);margin:0 0 6px}
+.authors a,.authors span{white-space:nowrap}
+.authors sup{font-size:.62em}
+.affil{color:var(--mute);margin:0 0 4px;font-size:16px}
+.venue{font-size:17px;margin:6px 0 0;color:var(--head);font-weight:500}
+.prior{font-size:14.5px;color:var(--mute);margin:8px auto 0;max-width:680px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:500;font-size:15.5px}
+.btn:hover{text-decoration:none;opacity:.85}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.teaser{margin:28px 0 8px}
+.teaser video{width:100%;border-radius:6px;background:#000}
+.lede{text-align:center;font-size:17px;margin:12px auto 0;max-width:760px}
+section{padding:clamp(30px,5vw,52px) 0 0}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.2;color:var(--head);text-align:center;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:20px;color:var(--head);margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.abs p{text-align:justify;hyphens:auto}
+figure{margin:22px 0 26px}
+figure img,figure video{width:100%;border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;text-align:center;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pair figure{margin:12px 0 18px}
+.math{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center;font-size:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;white-space:nowrap}
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;margin:0 auto;font-size:15.5px;min-width:min(100%,520px)}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--hi);font-weight:600}
+.tcap{font-size:15px;color:var(--mute);text-align:center;margin:0 0 8px}
+.tcap b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+pre{background:var(--soft);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:6px;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.cite-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.cite-h h2{margin:0;text-align:left}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--btn);background:transparent;color:var(--ink);font:500 15px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btn);color:var(--btnink)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:clamp(40px,6vw,64px);padding:26px 0 36px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.abs p{text-align:left}table{font-size:14px}th,td{padding:7px 8px}}
+.pubs{max-width:760px;margin:18px auto 0;text-align:left;border-top:1px solid var(--rule)}
+.pub{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:11px 2px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.5}
+.pub .yr{font-weight:600;color:var(--head);font-variant-numeric:tabular-nums}
+.pub .what{color:var(--mute);display:block;margin-top:2px}
+.pub .t{color:var(--head)}
+.eq{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center}
+.eq math{font-size:20px}
+@media(max-width:640px){.pub{grid-template-columns:minmax(0,1fr);gap:2px}}
+.teaser img{display:block;width:100%;height:auto;border-radius:6px}
+figure.narrow img{max-width:380px;margin:0 auto}
+.pi{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.pi sup{margin-right:2px}
+.btn.soon{opacity:.55;cursor:default}
+figure.portrait video{max-width:400px;margin:0 auto}
+.venue{margin:2px 0 0;color:var(--mute);font-size:15px}
+.teaser figure,.teaser img.small{max-width:760px;margin:0 auto}
+figure.narrow-wide img{max-width:727px;margin:0 auto}
+</style>
+</head>
+<body>
+{% include topbar.html width="960px" %}
+
+
+
+<div class="wrap">
+  <header>
+    <h1>A Bimanual Dexterous Workcell for Flexible Artisanal Assembly</h1>
+    <p class="authors"><span><b>Raymond Kim</b> et al.</span></p>
+    <p class="affil">Sandia National Laboratories</p>
+    <div class="btns">
+      <span class="btn soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l4 2.3-1 1.7-5-2.9V7z"/></svg>Coming soon</span>
+    </div>
+  </header>
+
+  <div class="teaser">
+    <figure class="narrow-wide">
+      <img src="media/bimanual-setup.png" alt="Render of two UR3e arms with two Ability Hands, an RGB-D camera, a deburring tool and a 3D-printed part">
+    </figure>
+    <p class="lede"><b>Two dexterous hands for the jobs technicians do by hand.</b> Two PSYONIC Ability Hands on two UR3e arms, with an RGB-D camera, set up to deburr and handle small parts.</p>
+  </div>
+
+  <section class="abs">
+    <h2>Overview</h2>
+    <div class="text">
+      <p>Many assembly tasks at Sandia are artisanal: expert technicians do them by hand. Volumes are low and part types are many, so fixed automation is hard to justify. Dexterous hands can use the same parts, tools, and workspace as people. This workcell pairs two of them, with force-controlled fingers as the base layer and agentic capabilities on top. The finger control builds on <a href="{{ '/projects/thumb-impedance/' | relative_url }}">model-based impedance control of the thumb</a>. More videos and details are coming soon.</p>
+    </div>
+    <figure>
+      <video src="media/sim-washer.mp4" poster="media/sim-washer-poster.jpg" muted loop playsinline data-auto aria-label="In simulation, the hand uses tweezers to pick up a washer from a flat table"></video>
+      <figcaption><b>A first look in simulation.</b> One hand uses tweezers to pick up a washer lying flat on the table.</figcaption>
+    </figure>
+  </section>
+
+  <footer>Layout follows the Nerfies project page template.</footer>
+</div>
+
+<script>
+{
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-auto]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }
+    }, { threshold: 0.35 });
+    vids.forEach(v => vio.observe(v));
+  } else {
+    vids.forEach(v => { v.controls = true; });
+  }
+}
+</script>
+</body>
+</html>
