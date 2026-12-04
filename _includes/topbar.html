@@ -1,27 +1,38 @@
-<!-- Shared top bar. Used by the homepage and every project page. Edit it here once.
-     Optional: width and pad line the bar up with a page's own content column. -->
-{%- assign rk_w = include.width | default: "1080px" -%}
-{%- assign rk_p = include.pad | default: "max(4vw,16px)" -%}
+<!-- Top bar for the hand-built project pages in projects/<name>/. It matches the al-folio navbar.
+     Optional: width="960px" lines the bar up with a page's own content column. -->
+{%- assign rk_w = include.width | default: "930px" -%}
+<script>
+  /* Follow the light/dark choice saved by the al-folio theme toggle. */
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,700&display=swap">
 <style>
-html{scroll-padding-top:64px}
-.rk-top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,light-dark(#ffffff,#111318) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid light-dark(#e3e3e3,#2b303c);font:15px/1.4 "Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark}
-.rk-top .rk-in{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;box-sizing:border-box}
-.rk-top a{text-decoration:none}
-.rk-top .rk-name{font-weight:700;font-size:17px;color:light-dark(#1f1f1f,#f3f4f8)}
-.rk-top nav{display:flex;gap:4px;flex-wrap:wrap}
-.rk-top nav a{color:light-dark(#363636,#dfe2ea);padding:10px;border-radius:6px}
-.rk-top nav a:hover{background:light-dark(#f5f5f5,#1b1e27)}
-.rk-top a:focus-visible{outline:2px solid light-dark(#3273dc,#8ab4ff);outline-offset:2px}
-@media(max-width:520px){.rk-top .rk-name{display:none}.rk-top .rk-in{justify-content:center}}
+  html { scroll-padding-top: 66px; }
+  .rk-top { position: sticky; top: 0; z-index: 50; color-scheme: inherit; background: light-dark(rgba(255,255,255,.95), rgba(28,28,29,.95)); border-bottom: 1px solid light-dark(rgba(0,0,0,.1), #424246); font: 300 16px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .rk-top .rk-in { max-width: {{ rk_w }}; margin: 0 auto; padding: 0 15px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; }
+  .rk-top a { text-decoration: none; }
+  .rk-top .rk-name { font-size: 1.25rem; font-weight: 300; color: light-dark(#000, #e8e8e8); white-space: nowrap; }
+  .rk-top .rk-name b { font-weight: 700; }
+  .rk-top nav { display: flex; flex-wrap: wrap; gap: 2px; }
+  .rk-top nav a { padding: .5rem; color: light-dark(#000, #e8e8e8); }
+  .rk-top nav a:hover, .rk-top nav a.on { color: light-dark(#b509ac, #2698ba); }
+  .rk-top nav a.on { font-weight: 700; }
+  .rk-top a:focus-visible { outline: 2px solid light-dark(#b509ac, #2698ba); outline-offset: 2px; }
+  @media (max-width: 520px) { .rk-top .rk-name { display: none; } .rk-top .rk-in { justify-content: center; } }
 </style>
 <header class="rk-top">
-  <div class="rk-in" style="max-width:{{ rk_w }};padding:0 {{ rk_p }}">
-    <a class="rk-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+  <div class="rk-in">
+    <a class="rk-name" href="{{ '/' | relative_url }}"><b>{{ site.first_name }}</b> {{ site.middle_name }} {{ site.last_name }}</a>
     <nav aria-label="Site">
-      <a href="{{ '/#projects' | relative_url }}">Projects</a>
-      <a href="{{ '/#publications' | relative_url }}">Publications</a>
-      <a href="{{ '/#talks' | relative_url }}">Talks</a>
-      <a href="{{ site.cv | relative_url }}">CV</a>
+      <a href="{{ '/' | relative_url }}">about</a>
+      <a href="{{ '/publications/' | relative_url }}">publications</a>
+      <a class="on" href="{{ '/projects/' | relative_url }}" aria-current="page">projects</a>
+      <a href="{{ '/cv/' | relative_url }}">cv</a>
     </nav>
   </div>
 </header>

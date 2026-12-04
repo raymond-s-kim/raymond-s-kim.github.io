@@ -1,0 +1,6 @@
+# Optional link or color for each venue badge (abbr in papers.bib).
+# Example:
+# "ICRA":
+#   url: https://www.ieee-ras.org/conferences-workshops/fully-sponsored/icra
+#   color: "#00369f"
+{}

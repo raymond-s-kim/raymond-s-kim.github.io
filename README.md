@@ -1,77 +1,64 @@
-# raymond-site
+# raymond-s-kim.github.io
 
-Personal research website for Raymond Kim. GitHub Pages builds it with Jekyll each time you push.
+Personal research website of Raymond S. Kim, built with the [al-folio](https://github.com/alshedivat/al-folio) Jekyll theme (MIT license, see `LICENSE`).
 
-## Before you push: check these
-
-The repo must be public on a free GitHub plan. Everything in it is public, including the git history.
-
-| Item | Where | Why to check |
-|---|---|---|
-| Funding amounts | `Raymond_Kim_CV.pdf` | The phone number is removed. The dollar amounts are still in the CV. |
-| Results from unsubmitted drafts | `projects/constraint-id/` ("One network for many mechanisms", "Eight real mechanisms", model updating) | This content comes from the RA-L and T-RO drafts. Make sure it is cleared for public release. |
-
-The full "Taking a Second Look" page is not in this repo. Only the coming-soon page is here.
-
-## Put the site online (first time)
-
-1. On GitHub, make a new **public** repository named `<username>.github.io`. Use your own GitHub username.
-2. Put these files in it. The easiest way on Windows is GitHub Desktop:
-   - File > Add local repository > choose this folder > "create a repository".
-   - Commit, then "Publish repository". Pick the `<username>.github.io` repo name and clear "Keep this code private".
-   - With git on the command line, run this in the folder instead:
-     ```
-     git init
-     git add .
-     git commit -m "First version of the site"
-     git branch -M main
-     git remote add origin https://github.com/<username>/<username>.github.io.git
-     git push -u origin main
-     ```
-3. On GitHub, open the repo, then Settings > Pages. Set Source to "Deploy from a branch", branch `main`, folder `/ (root)`. Save.
-4. Wait 1 to 2 minutes. The site is at `https://<username>.github.io`. The Actions tab shows the build status.
-5. In `_config.yml`, set `url: "https://<username>.github.io"`. This gives a preview image when you share the link on LinkedIn or Slack.
-
-If you use a different repo name, such as `website`, the site is at `https://<username>.github.io/website/`. Then also set `baseurl: "/website"` in `_config.yml`.
+A GitHub Action builds the site on every push to `main` and publishes it to the `gh-pages` branch. Do not edit `gh-pages` by hand.
 
 ## Change the site
 
-Edit a file on github.com (pencil icon) or on your computer, then commit and push. The site updates in about a minute.
+Edit a file, then commit and push. The **Actions** tab shows the build. The site updates in a few minutes.
 
 | To change | Edit |
 |---|---|
-| Name, role line, email, Scholar, LinkedIn, CV link | `_config.yml` |
-| Bio paragraphs and photo | `index.html` (top section) and `media/raymond.jpg` |
-| Project cards on the homepage (order, text, badges) | `_data/projects.yml` |
-| Publications | `_data/publications.yml` |
-| Talks and media | `_data/talks.yml` |
-| Honors | `_data/honors.yml` |
-| Top bar links | `_includes/topbar.html` |
-| Footer | `_includes/footer.html` (the year and "last updated" fill in on each build) |
-| Homepage look (colors, spacing) | `assets/site.css` |
-| A project page | `projects/<name>/index.html` and its `media/` folder |
-| CV | Replace `Raymond_Kim_CV.pdf` with a file of the same name |
+| Name, description, URL | `_config.yml` (top of the file) |
+| Bio, subtitle under your name | `_pages/about.md` |
+| Profile photo | `assets/img/prof_pic.jpg` |
+| Email, Scholar, LinkedIn, CV icons | `_data/socials.yml` |
+| News on the about page | one file per item in `_news/` |
+| Publications | `_bibliography/papers.bib` |
+| Paper thumbnails (clips or images) | `assets/img/publication_preview/` |
+| Project cards | one file per project in `_projects/` |
+| Card clips and stills | `assets/video/projects/`, `assets/img/projects/` |
+| Full project pages | `projects/<name>/index.html` and its `media/` folder |
+| CV | replace `assets/pdf/Raymond_Kim_CV.pdf` (same file name) |
 
 ### Add a paper
 
-Copy one entry in `_data/publications.yml` and change the fields. Your name is made bold automatically. A link that starts with `/` goes to a page on this site.
+Add an entry to `_bibliography/papers.bib`. These extra fields control how it shows on the site, and visitors do not see them in the BibTeX:
 
-```yaml
-- id: C6
-  type: conference
-  authors: R. Kim, J. E. Slightam
-  title: Your Paper Title
-  venue: IEEE ICRA
-  details: "2027"
-  links:
-    - { label: Paper, url: "https://doi.org/..." }
-    - { label: Project, url: /projects/thumb-impedance/ }
+| Field | Effect |
+|---|---|
+| `abbr = {ICRA}` | venue badge |
+| `selected = {true}` | also listed on the about page |
+| `preview = {clip.mp4}` | thumbnail clip or image from `assets/img/publication_preview/` |
+| `preview_poster = {still.jpg}` | still frame shown before the clip plays |
+| `website = {/projects/name/}` | "Website" button |
+| `html`, `video`, `doi` | "HTML", "Video" and "DOI" buttons |
+| `abstract = {...}` | "Abs" button |
+| `bibtex_show = {true}` | "Bib" button |
+
+Keep preview clips small: about 480 px wide, 10 s or less, no audio.
+
+### Add a news item
+
+Make a file in `_news/` such as `2027-02-01-new-paper.md`:
+
+```
+---
+layout: post
+date: 2027-02-01 09:00:00-0700
+inline: true
+related_posts: false
+---
+
+One sentence about the news. [Link](https://...).
 ```
 
-### Add a project page
+The about page shows the 5 newest items, with month and year only.
 
-1. Make a folder `projects/<new-name>/` with an `index.html` and a `media/` folder. Copying an existing project folder is the easiest start.
-2. The first lines of `index.html` must be the front matter, and the top bar goes right after `<body>`:
+### Add a project
+
+1. Put the full page in `projects/<name>/index.html` with its `media/` folder. Start the file with front matter and put the top bar right after `<body>`:
    ```
    ---
    layout: null
@@ -81,26 +68,33 @@ Copy one entry in `_data/publications.yml` and change the fields. Your name is m
    <body>
    {% include topbar.html width="960px" %}
    ```
-3. Put a card clip and still in `media/cards/` (a 16:10 MP4 and a JPG, a few MB at most).
-4. Add an entry to `_data/projects.yml` with the same `slug` as the folder name.
-
-### Open a "coming soon" page
-
-Replace the page's `index.html` with the full page. In `_data/projects.yml`, delete the line `soon: true` for that project.
+2. Add a card in `_projects/<name>.md`. Copy an existing one and change `title`, `description`, `img`, `video`, `importance` (order), `category` (`sandia` or `georgia tech`) and `redirect: /projects/<name>/`. Delete `soon: true` when a "coming soon" page opens fully.
 
 ## Preview on your computer (optional)
 
-You do not need this to publish. To see changes before you push, install Ruby, then run in this folder:
+With Docker installed, run this in the repo folder:
 
 ```
-bundle install
-bundle exec jekyll serve
+docker compose pull
+docker compose up
 ```
 
-Open http://localhost:4000.
+Then open http://localhost:8080.
 
-## Notes
+## Local changes to the theme
 
-- Files and folders whose names start with `_` are templates and data. They do not appear on the site as files.
-- Keep each file under 50 MB. GitHub refuses files over 100 MB.
-- The 3D hand viewer on `projects/sandia-hand/` loads three.js and the hand model from that folder, so it works with no outside service.
+These files override the theme's own versions. They are short and marked at the top.
+
+| File | Change |
+|---|---|
+| `_layouts/bib.liquid` | wider paper thumbnails; clips play muted on a loop with a poster |
+| `_includes/projects.liquid` | project cards with clips, 16:10 media, "coming soon" badge |
+| `_includes/news.liquid` | news dates show month and year |
+| `_includes/topbar.html` | top bar for the hand-built project pages |
+| `_sass/_publications.scss` | theme file plus a short block of site styles at the end |
+
+Other notes:
+
+- `projects/*` is excluded from the HTML minifier in `_config.yml`, so the hand-built pages stay as written.
+- The 3D viewer's library files in `projects/sandia-hand/vendor/` end in `.min.js` so the theme's JS minifier skips them.
+- The `projects` collection has `output: false`. The cards link to the hand-built pages.

@@ -1,0 +1,6 @@
+# Optional links for co-author names in the publication list, keyed by last name in lower case.
+# Example:
+# "mazumdar":
+#   - firstname: ["Anirban", "A."]
+#     url: https://...
+{}

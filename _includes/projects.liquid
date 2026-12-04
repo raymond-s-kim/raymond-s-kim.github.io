@@ -1,0 +1,43 @@
+{%- comment -%}
+  Local override of al_folio_core's projects.liquid.
+  Changes: a card can show a looping clip (video:), keeps a 16:10 media box, can show the
+  whole image on white (img_fit: true), and can show a "coming soon" badge (soon: true).
+  Cards link to project.redirect, the hand-built pages under projects/<name>/.
+{%- endcomment -%}
+<div class="col">
+  <a href="{% if project.redirect %}{{ project.redirect | relative_url }}{% else %}{{ project.url | relative_url }}{% endif %}">
+    <div class="card h-100 hoverable">
+      <div class="card-media">
+        {%- if project.video -%}
+          <video
+            class="card-img-top"
+            src="{{ project.video | relative_url }}"
+            {% if project.img %}
+              poster="{{ project.img | relative_url }}"
+            {% endif %}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="{{ project.title | escape }}"
+          ></video>
+        {%- elsif project.img -%}
+          <img
+            class="card-img-top{% if project.img_fit %} fit{% endif %}"
+            src="{{ project.img | relative_url }}"
+            alt="{{ project.title | escape }}"
+            loading="lazy"
+          >
+        {%- endif -%}
+        {%- if project.soon -%}
+          <span class="soon">coming soon</span>
+        {%- endif -%}
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">{{ project.title }}</h2>
+        <p class="card-text">{{ project.description }}</p>
+      </div>
+    </div>
+  </a>
+</div>

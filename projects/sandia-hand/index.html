@@ -10,7 +10,7 @@ layout: null
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/examples/jsm/loaders/STLLoader.js":"./vendor/jsm/loaders/STLLoader.js","three/examples/jsm/loaders/ColladaLoader.js":"./vendor/collada-stub.js","three/addons/controls/OrbitControls.js":"./vendor/jsm/controls/OrbitControls.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/examples/jsm/loaders/STLLoader.js":"./vendor/jsm/loaders/STLLoader.min.js","three/examples/jsm/loaders/ColladaLoader.js":"./vendor/collada-stub.min.js","three/addons/controls/OrbitControls.js":"./vendor/jsm/controls/OrbitControls.min.js"}}</script>
 <style>
 /* VOICE academic project page, calm and plain, the way robotics papers present themselves
    IDEA the Nerfies-style project page: centered title block, a short publication timeline, teaser, abstract, then one story top to bottom
@@ -195,7 +195,7 @@ figure.portrait video{max-width:400px;margin:0 auto}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import URDFLoader from './vendor/urdf/URDFLoader.js';
+import URDFLoader from './vendor/urdf/URDFLoader.min.js';
 
 const box = document.getElementById('hand3d');
 const status = box.querySelector('.v-status');
