@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim-to-Real on the Sandia Hand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/examples/jsm/loaders/STLLoader.js":"./vendor/jsm/loaders/STLLoader.min.js","three/examples/jsm/loaders/ColladaLoader.js":"./vendor/collada-stub.min.js","three/addons/controls/OrbitControls.js":"./vendor/jsm/controls/OrbitControls.min.js"}}</script>
+<style>
+/* VOICE academic project page, calm and plain, the way robotics papers present themselves
+   IDEA the Nerfies-style project page: centered title block, a short publication timeline, teaser, abstract, then one story top to bottom
+   PICTURE the lab-mapping teaser video under the title block
+   COLOUR white page, charcoal text, one link blue, soft grey panels
+   TYPE Noto Sans throughout
+   LAYOUT one centered column, 960px media and 800px text; same order on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--link:light-dark(#3273dc,#8ab4ff);--btn:light-dark(#363636,#e6e8ee);--btnink:light-dark(#ffffff,#111318);--soft:light-dark(#f5f5f5,#1b1e27);--rule:light-dark(#e3e3e3,#2b303c);--hi:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img,video{max-width:100%;display:block}
+.note{background:var(--soft);color:var(--mute);font-size:13.5px;padding:8px 16px;text-align:center}
+.note b{color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.text{max-width:800px;margin:0 auto}
+header{padding:clamp(36px,6vw,72px) 0 8px;text-align:center}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--head);margin:0 0 18px;font-weight:700;text-wrap:balance}
+.authors{font-size:clamp(16px,2vw,19px);margin:0 0 6px}
+.authors a,.authors span{white-space:nowrap}
+.authors sup{font-size:.62em}
+.affil{color:var(--mute);margin:0 0 4px;font-size:16px}
+.venue{font-size:17px;margin:6px 0 0;color:var(--head);font-weight:500}
+.prior{font-size:14.5px;color:var(--mute);margin:8px auto 0;max-width:680px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:500;font-size:15.5px}
+.btn:hover{text-decoration:none;opacity:.85}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.teaser{margin:28px 0 8px}
+.teaser video{width:100%;border-radius:6px;background:#000}
+.lede{text-align:center;font-size:17px;margin:12px auto 0;max-width:760px}
+section{padding:clamp(30px,5vw,52px) 0 0}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.2;color:var(--head);text-align:center;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:20px;color:var(--head);margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.abs p{text-align:justify;hyphens:auto}
+figure{margin:22px 0 26px}
+figure img,figure video{width:100%;border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;text-align:center;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pair figure{margin:12px 0 18px}
+.math{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center;font-size:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;white-space:nowrap}
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;margin:0 auto;font-size:15.5px;min-width:min(100%,520px)}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--hi);font-weight:600}
+.tcap{font-size:15px;color:var(--mute);text-align:center;margin:0 0 8px}
+.tcap b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+pre{background:var(--soft);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:6px;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.cite-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.cite-h h2{margin:0;text-align:left}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--btn);background:transparent;color:var(--ink);font:500 15px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btn);color:var(--btnink)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:clamp(40px,6vw,64px);padding:26px 0 36px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.abs p{text-align:left}table{font-size:14px}th,td{padding:7px 8px}}
+.pubs{max-width:760px;margin:18px auto 0;text-align:left;border-top:1px solid var(--rule)}
+.pub{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:11px 2px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.5}
+.pub .yr{font-weight:600;color:var(--head);font-variant-numeric:tabular-nums}
+.pub .what{color:var(--mute);display:block;margin-top:2px}
+.pub .t{color:var(--head)}
+.eq{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center}
+.eq math{font-size:20px}
+@media(max-width:640px){.pub{grid-template-columns:minmax(0,1fr);gap:2px}}
+.teaser img{display:block;width:100%;height:auto;border-radius:6px}
+figure.narrow img{max-width:380px;margin:0 auto}
+.pi{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.pi sup{margin-right:2px}
+.btn.soon{opacity:.55;cursor:default}
+figure.portrait video{max-width:400px;margin:0 auto}
+.venue{margin:2px 0 0;color:var(--mute);font-size:15px}
+.teaser figure,.teaser img.small{max-width:760px;margin:0 auto}
+.viewer{position:relative;width:100%;aspect-ratio:16/10;max-height:560px;border-radius:8px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,var(--bg) 0%,var(--soft) 100%);border:1px solid var(--rule)}
+.viewer canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.viewer .v-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+.viewer.live .v-poster{opacity:0;pointer-events:none}
+.v-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;color:var(--mute);background:var(--bg);padding:6px 12px;border-radius:999px;border:1px solid var(--rule)}
+.viewer.live .v-status{display:none}
+.v-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.v-pose{font-size:14px;font-weight:600;color:var(--head);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;opacity:0;transition:opacity .3s}
+.viewer.live .v-pose{opacity:1}
+.v-play{pointer-events:auto;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--head);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;display:none}
+.viewer.live .v-play{display:inline-flex;align-items:center;gap:6px}
+.v-play:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.v-hint{position:absolute;top:12px;right:12px;font-size:13px;color:var(--mute);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 10px;display:none}
+.viewer.live .v-hint{display:block}
+.credit{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 10px}
+.clips figure{margin:0}
+.clips video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#000}
+@media(max-width:820px){.clips{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!-- Top bar for the hand-built project pages in projects/<name>/. It matches the al-folio navbar.
+     Optional: width="960px" lines the bar up with a page's own content column. --><script>
+  /* Follow the light/dark choice saved by the al-folio theme toggle. */
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,700&amp;display=swap">
+<style>
+  html { scroll-padding-top: 66px; }
+  .rk-top { position: sticky; top: 0; z-index: 50; color-scheme: inherit; background: light-dark(rgba(255,255,255,.95), rgba(28,28,29,.95)); border-bottom: 1px solid light-dark(rgba(0,0,0,.1), #424246); font: 300 16px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .rk-top .rk-in { max-width: 960px; margin: 0 auto; padding: 0 15px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; }
+  .rk-top a { text-decoration: none; }
+  .rk-top .rk-name { font-size: 1.25rem; font-weight: 300; color: light-dark(#000, #e8e8e8); white-space: nowrap; }
+  .rk-top .rk-name b { font-weight: 700; }
+  .rk-top nav { display: flex; flex-wrap: wrap; gap: 2px; }
+  .rk-top nav a { padding: .5rem; color: light-dark(#000, #e8e8e8); }
+  .rk-top nav a:hover, .rk-top nav a.on { color: light-dark(#b509ac, #2698ba); }
+  .rk-top nav a.on { font-weight: 700; }
+  .rk-top a:focus-visible { outline: 2px solid light-dark(#b509ac, #2698ba); outline-offset: 2px; }
+  @media (max-width: 520px) { .rk-top .rk-name { display: none; } .rk-top .rk-in { justify-content: center; } }
+</style>
+<header class="rk-top">
+  <div class="rk-in">
+    <a class="rk-name" href="/"><b>Raymond</b> S. Kim</a>
+    <nav aria-label="Site">
+      <a href="/">about</a>
+      <a href="/publications/">publications</a>
+      <a class="on" href="/projects/" aria-current="page">projects</a>
+      <a href="/cv/">cv</a>
+    </nav>
+  </div>
+</header>
+
+
+
+
+<div class="wrap">
+  <header>
+    <h1>Sim-to-Real Reinforcement Learning for In-Hand Reorientation on the Sandia Hand</h1>
+    <p class="authors"><span><b>Raymond Kim</b> et al.</span></p>
+    <p class="affil">Sandia National Laboratories</p>
+    <div class="btns">
+      <span class="btn soon" aria-disabled="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l4 2.3-1 1.7-5-2.9V7z"></path></svg>Paper and code coming soon</span>
+      <a class="btn" href="https://github.com/osrf/sandia-hand" rel="external nofollow noopener" target="_blank"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"></path></svg>Sandia Hand (open source)</a>
+    </div>
+  </header>
+
+  <div class="teaser">
+    <div class="viewer" id="hand3d">
+      <img class="v-poster" src="media/hand-poster.png" alt="The Sandia Hand, a three-finger and thumb robotic hand with a dark palm">
+      <span class="v-status">Loading the 3D model…</span>
+      <span class="v-hint">Drag to rotate</span>
+      <div class="v-bar">
+<span class="v-pose" aria-live="polite">Open</span><button class="v-play" type="button" aria-pressed="false">Pause</button>
+</div>
+    </div>
+    <p class="credit">Model from the open-source Sandia Hand repository (Apache 2.0), rendered with three.js and urdf-loader.</p>
+    <p class="lede"><b>A 12-joint, cable-driven hand, live in your browser.</b> Drag to turn it while it cycles through a few gestures. The goal of this project is to make the real hand turn objects in its fingers.</p>
+  </div>
+
+  <section class="abs">
+    <h2>Overview</h2>
+    <div class="text">
+      <p>The Sandia Hand is a 12-joint, cable-driven robotic hand, and it is now fully open source. This project teaches it to turn objects in its fingers, such as a cube or a pen, with reinforcement learning (RL). In RL, a policy learns by trial and error, here in a GPU-parallel simulator. The policy then runs on the real hand through ROS 2, with an RGB-D camera tracking the object.</p>
+      <p>The first policy did much worse on the real hand than in simulation. Replaying the real hand's commands in simulation traced the gap to compliance in the cable-driven fingers. A series-elastic finger model and a fitted contact model made the simulator match the real hand. Retraining in the matched simulator raised real-hand success several times over.</p>
+      <p>Full results, hardware videos, and code are coming soon.</p>
+    </div>
+    <div class="clips">
+      <figure>
+        <video src="media/cube-reorient.mp4" poster="media/cube-reorient-poster.jpg" muted loop playsinline data-auto aria-label="In simulation, the hand turns a colored cube to match a target orientation"></video>
+        <figcaption><b>Cube reorientation.</b> The hand turns the cube to match the target shown at upper left.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/pen-rotate.mp4" poster="media/pen-rotate-poster.jpg" muted loop playsinline data-auto aria-label="In simulation, the hand rotates a pen in its fingers"></video>
+        <figcaption><b>Pen rotation.</b> A policy spins a pen in the fingers.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/gesture-mirror.mp4" poster="media/gesture-mirror-poster.jpg" muted loop playsinline data-auto aria-label="The simulated hand mirrors hand gestures tracked from a webcam"></video>
+        <figcaption><b>Gesture mirroring.</b> The simulated hand copies gestures tracked from a webcam.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>Layout follows the Nerfies project page template.</footer>
+</div>
+
+<script>
+{
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-auto]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }
+    }, { threshold: 0.35 });
+    vids.forEach(v => vio.observe(v));
+  } else {
+    vids.forEach(v => { v.controls = true; });
+  }
+  setTimeout(() => {
+    const vb = document.getElementById('hand3d');
+    if (vb && !vb.classList.contains('live')) { const st = vb.querySelector('.v-status'); if (st) st.textContent = 'Showing a still image of the hand.'; }
+  }, 15000);
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import URDFLoader from './vendor/urdf/URDFLoader.min.js';
+
+const box = document.getElementById('hand3d');
+const status = box.querySelector('.v-status');
+const chip = box.querySelector('.v-pose');
+const btn = box.querySelector('.v-play');
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Joint targets per gesture: [j0, j1, j2] for fingers f0 (index), f1, f2, and f3 (thumb).
+const POSES = {
+  Open:  [[0, 0.05, 0.05], [0, 0.05, 0.05], [0, 0.05, 0.05], [0.2, 0.2, 0.1]],
+  Grasp: [[0, 0.85, 0.75], [0, 0.85, 0.75], [0, 0.85, 0.75], [0.6, 0.5, 0.35]],
+  Fist:  [[0, 1.45, 1.35], [0, 1.45, 1.35], [0, 1.45, 1.35], [0.5, 0.9, 0.7]],
+  Point: [[0, 0.05, 0.05], [0, 1.45, 1.35], [0, 1.45, 1.35], [0.5, 0.9, 0.7]],
+  Peace: [[-0.3, 0.05, 0.05], [0.18, 0.05, 0.05], [0, 1.45, 1.35], [0.5, 0.9, 0.7]]
+};
+const ORDER = ['Open', 'Grasp', 'Fist', 'Point', 'Peace'];
+const HOLD = 1.6, MOVE = 0.9;
+
+function fail(msg) { status.textContent = msg; }
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+} catch (e) {
+  fail('3D view needs WebGL. Showing a still image.');
+}
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  box.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1.6, 0.01, 10);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.7));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-1, 2, 1.5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.8); rim.position.set(1, 0.5, -1.5); scene.add(rim);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
+  controls.minPolarAngle = 0.35; controls.maxPolarAngle = 2.2;
+  renderer.domElement.style.touchAction = 'pan-y';
+
+  const manager = new THREE.LoadingManager();
+  const loader = new URDFLoader(manager);
+  loader.packages = { sandia_hand_description: './model' };
+  // Meshes ship as compact JSON (16-bit quantized, indexed) because the host does not serve STL files.
+  const geoCache = new Map();
+  const b64 = (str) => Uint8Array.from(atob(str), (ch) => ch.charCodeAt(0));
+  const loadGeo = (url) => {
+    if (!geoCache.has(url)) {
+      geoCache.set(url, fetch(url).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); }).then((m) => {
+        const q = new Int16Array(b64(m.p).buffer);
+        const pos = new Float32Array(q.length);
+        for (let i = 0; i < q.length; i++) { const k = i % 3; pos[i] = m.min[k] + (q[i] + 32768) / 65535 * m.range[k]; }
+        const ib = b64(m.i).buffer;
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(ib) : new Uint16Array(ib), 1));
+        g.computeVertexNormals();
+        return g;
+      }));
+    }
+    return geoCache.get(url);
+  };
+  loader.loadMeshCb = (path, mgr, material, done) => {
+    const url = path.replace(/\.stl$/i, '.json');
+    mgr.itemStart(url);
+    loadGeo(url).then((g) => done(new THREE.Mesh(g, material))).catch((err) => done(null, err)).finally(() => mgr.itemEnd(url));
+  };
+  let robot = null;
+
+  const setPose = (P) => P.forEach((f, i) => f.forEach((v, k) => robot.setJointValue(`right_f${i}_j${k}`, v)));
+  const mix = (A, B, t) => A.map((f, i) => f.map((v, k) => v + (B[i][k] - v) * t));
+  const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const size = () => {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(() => { size(); if (robot) renderer.render(scene, camera); });
+  ro.observe(box);
+
+  loader.load('./model/sandia_hand_right.xml', (r) => { robot = r; robot.rotation.set(0, 0, Math.PI / 2); scene.add(robot); },
+    undefined, () => fail('Could not load the 3D model.'));
+
+  manager.onError = () => fail('Could not load the 3D model.');
+  manager.onLoad = () => {
+    if (!robot) return;
+    robot.traverse((o) => {
+      if (!o.isMesh) return;
+      let p = o, palm = false;
+      while (p) { if (p.isURDFLink) { palm = p.name === 'right_palm'; break; } p = p.parent; }
+      o.material = new THREE.MeshStandardMaterial({ color: palm ? 0x3b3f46 : 0xd2d6dd, roughness: 0.55, metalness: 0.1, flatShading: true });
+    });
+    setPose(POSES.Open);
+    robot.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(robot);
+    const c = bb.getCenter(new THREE.Vector3());
+    const s = bb.getSize(new THREE.Vector3()).length();
+    const r = s * 1.55, az = -0.5, el = 0.22;
+    camera.position.set(c.x + r * Math.cos(el) * Math.sin(az), c.y + r * Math.sin(el), c.z + r * Math.cos(el) * Math.cos(az));
+    controls.target.copy(c); controls.update();
+    size(); renderer.render(scene, camera);
+    box.classList.add('live');
+    start();
+  };
+
+  function start() {
+    let playing = !reduce, visible = true, t = 0, idx = 0, last = performance.now();
+    btn.textContent = playing ? 'Pause' : 'Play';
+    btn.setAttribute('aria-pressed', String(!playing));
+    btn.addEventListener('click', () => {
+      playing = !playing;
+      btn.textContent = playing ? 'Pause' : 'Play';
+      btn.setAttribute('aria-pressed', String(!playing));
+    });
+    const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.05 });
+    io.observe(box);
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (visible) {
+        if (playing) {
+          t += dt;
+          const from = POSES[ORDER[idx]], to = POSES[ORDER[(idx + 1) % ORDER.length]];
+          if (t < HOLD) { setPose(from); chip.textContent = ORDER[idx]; }
+          else if (t < HOLD + MOVE) { setPose(mix(from, to, ease((t - HOLD) / MOVE))); chip.textContent = ORDER[(idx + 1) % ORDER.length]; }
+          else { t = 0; idx = (idx + 1) % ORDER.length; }
+        }
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+</script>
+</body>
+</html>

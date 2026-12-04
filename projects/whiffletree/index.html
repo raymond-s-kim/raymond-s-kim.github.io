@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual-Arm Whiffletree Gripper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+/* Nerfies-style project page: one centered column, 960px media and 800px text; same order on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--link:light-dark(#3273dc,#8ab4ff);--btn:light-dark(#363636,#e6e8ee);--btnink:light-dark(#ffffff,#111318);--soft:light-dark(#f5f5f5,#1b1e27);--rule:light-dark(#e3e3e3,#2b303c);--hi:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img,video{max-width:100%;display:block}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.text{max-width:800px;margin:0 auto}
+header{padding:clamp(36px,6vw,72px) 0 8px;text-align:center}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--head);margin:0 0 18px;font-weight:700;text-wrap:balance}
+.authors{font-size:clamp(16px,2vw,19px);margin:0 0 6px}
+.authors a,.authors span{white-space:nowrap}
+.authors sup{font-size:.62em}
+.affil{color:var(--mute);margin:0 0 4px;font-size:16px}
+.venue{font-size:17px;margin:6px 0 0;color:var(--head);font-weight:500}
+.prior{font-size:14.5px;color:var(--mute);margin:8px auto 0;max-width:680px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:500;font-size:15.5px}
+.btn:hover{text-decoration:none;opacity:.85}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.teaser{margin:28px 0 8px}
+.teaser video{width:100%;border-radius:6px;background:#000}
+.lede{text-align:center;font-size:17px;margin:12px auto 0;max-width:760px}
+section{padding:clamp(30px,5vw,52px) 0 0}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.2;color:var(--head);text-align:center;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:20px;color:var(--head);margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.abs p{text-align:justify;hyphens:auto}
+figure{margin:22px 0 26px}
+figure img,figure video{width:100%;border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;text-align:center;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pair figure{margin:12px 0 18px}
+.math{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center;font-size:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;white-space:nowrap}
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;margin:0 auto;font-size:15.5px;min-width:min(100%,520px)}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--hi);font-weight:600}
+.tcap{font-size:15px;color:var(--mute);text-align:center;margin:0 0 8px}
+.tcap b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+pre{background:var(--soft);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:6px;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.cite-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.cite-h h2{margin:0;text-align:left}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--btn);background:transparent;color:var(--ink);font:500 15px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btn);color:var(--btnink)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:clamp(40px,6vw,64px);padding:26px 0 36px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.abs p{text-align:left}table{font-size:14px}th,td{padding:7px 8px}}
+.eq{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center}
+.eq math{font-size:20px}
+.teaser img{display:block;width:100%;height:auto;border-radius:6px}
+figure.narrow img{max-width:380px;margin:0 auto}
+.pi{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.pi sup{margin-right:2px}
+.btn.soon{opacity:.55;cursor:default}
+figure.portrait video{max-width:400px;margin:0 auto}
+.venue{margin:2px 0 0;color:var(--mute);font-size:15px}
+.teaser figure,.teaser img.small{max-width:760px;margin:0 auto}
+figure.narrow-wide img{max-width:727px;margin:0 auto}
+ol{margin:0 0 14px;padding-left:22px}
+.sub{font-size:clamp(16px,2vw,19px);color:var(--mute);margin:-8px auto 14px;max-width:760px;text-wrap:balance}
+.ref{text-align:center;color:var(--mute);font-size:15px;margin:-8px auto 18px;max-width:760px}
+.ref b{color:var(--ink)}
+figure.fs{max-width:480px;margin-inline:auto}
+figure.fm{max-width:640px;margin-inline:auto}
+figure.fl{max-width:800px;margin-inline:auto}
+.kn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin:26px auto 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kn div{padding:14px 12px;text-align:center}
+.kn div+div{border-left:1px solid var(--rule)}
+.kn b{display:block;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--head)}
+.kn small{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:4px}
+@media(max-width:640px){.kn{grid-template-columns:repeat(2,minmax(0,1fr))}.kn div:nth-child(3){border-left:0}.kn div:nth-child(n+3){border-top:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<!-- Top bar for the hand-built project pages in projects/<name>/. It matches the al-folio navbar.
+     Optional: width="960px" lines the bar up with a page's own content column. --><script>
+  /* Follow the light/dark choice saved by the al-folio theme toggle. */
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,700&amp;display=swap">
+<style>
+  html { scroll-padding-top: 66px; }
+  .rk-top { position: sticky; top: 0; z-index: 50; color-scheme: inherit; background: light-dark(rgba(255,255,255,.95), rgba(28,28,29,.95)); border-bottom: 1px solid light-dark(rgba(0,0,0,.1), #424246); font: 300 16px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .rk-top .rk-in { max-width: 960px; margin: 0 auto; padding: 0 15px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; }
+  .rk-top a { text-decoration: none; }
+  .rk-top .rk-name { font-size: 1.25rem; font-weight: 300; color: light-dark(#000, #e8e8e8); white-space: nowrap; }
+  .rk-top .rk-name b { font-weight: 700; }
+  .rk-top nav { display: flex; flex-wrap: wrap; gap: 2px; }
+  .rk-top nav a { padding: .5rem; color: light-dark(#000, #e8e8e8); }
+  .rk-top nav a:hover, .rk-top nav a.on { color: light-dark(#b509ac, #2698ba); }
+  .rk-top nav a.on { font-weight: 700; }
+  .rk-top a:focus-visible { outline: 2px solid light-dark(#b509ac, #2698ba); outline-offset: 2px; }
+  @media (max-width: 520px) { .rk-top .rk-name { display: none; } .rk-top .rk-in { justify-content: center; } }
+</style>
+<header class="rk-top">
+  <div class="rk-in">
+    <a class="rk-name" href="/"><b>Raymond</b> S. Kim</a>
+    <nav aria-label="Site">
+      <a href="/">about</a>
+      <a href="/publications/">publications</a>
+      <a class="on" href="/projects/" aria-current="page">projects</a>
+      <a href="/cv/">cv</a>
+    </nav>
+  </div>
+</header>
+
+
+<div class="wrap">
+  <header>
+    <h1>Dual-Arm Whiffletree Gripper</h1>
+    <p class="sub">Enhancing Payload Capacity with Dual-Arm Manipulation and Adaptable Mechanical Intelligence</p>
+    <p class="authors"><span><b>Raymond Kim</b>,</span> <span>Stephen Balakirsky,</span> <span>Konrad Ahlin,</span> <span>Matthew Marcum,</span> <span>Anirban Mazumdar</span></p>
+    <p class="affil">Georgia Institute of Technology · Georgia Tech Research Institute</p>
+    <p class="venue"><i>ASME Journal of Mechanisms and Robotics</i>, 2021 · M.S. thesis, Georgia Tech, 2020</p>
+    <div class="btns">
+      <a class="btn" href="https://doi.org/10.1115/1.4049442" rel="external nofollow noopener" target="_blank"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5"></path></svg>Paper</a>
+      <a class="btn" href="https://www.youtube.com/watch?v=PxlWbcDmUJg" rel="external nofollow noopener" target="_blank"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm7 3.5v7l6-3.5z"></path></svg>Video</a>
+      <a class="btn" href="#bibtex"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zm3 4v2h10V8zm0 4v2h10v-2zm0 4v2h6v-2z"></path></svg>BibTeX</a>
+    </div>
+  </header>
+
+  <div class="teaser">
+    <video src="media/carry-loop.mp4" poster="media/carry-poster.jpg" muted loop playsinline data-auto aria-label="Two UR5 arms carry a 7 kg box together with the whiffletree gripper"></video>
+    <p class="lede"><b>Two arms, one load, no force control.</b> Two UR5 arms, each rated for 5 kg, carry a 7 kg box together (3x speed). The inset plot shows the force on each wrist.</p>
+  </div>
+
+  <div class="kn">
+    <div>
+<b>7 kg</b><small>box carried by two arms</small>
+</div>
+    <div>
+<b>5 kg</b><small>rated payload of each UR5</small>
+</div>
+    <div>
+<b>≈32 N</b><small>vertical force on each arm, under the 46.1 N limit</small>
+</div>
+    <div>
+<b>0</b><small>force sensors used in control</small>
+</div>
+  </div>
+
+  <section class="abs">
+    <h2>In short</h2>
+    <div class="text">
+      <p>Two robot arms can lift more together than alone, but only if they share the load. Most methods balance the load with force sensors and careful control.</p>
+      <p>I put the balancing in the hardware instead, with a whiffletree. Two UR5 arms moved a box about 40% over one arm's rating, and each arm carried about half, using position control only.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The problem</h2>
+    <div class="text">
+      <p>Every arm has a payload limit. When a load is too heavy for one arm, you can buy a bigger arm, or you can use two.</p>
+      <p>Two arms only help if neither one ends up carrying most of the weight. An uneven split can push one arm past its limit.</p>
+      <p>Common dual-arm strategies handle this in control. They depend on wrist force sensors, force-controllable actuators, or tight communication between the arms.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The idea</h2>
+    <div class="text">
+      <p>A whiffletree is a bar with a pivot near its center. The load hangs from the pivot, and each arm holds one end. The pivot position sets how the load splits, with no sensing or feedback.</p>
+      <p>With the pivot at the center, two identical arms split the load 1:1. With the pivot one third of the way from the stronger arm, a UR10 (10 kg) and a UR5 (5 kg) split it 2:1.</p>
+    </div>
+    <figure class="fm">
+      <img src="media/load-distribution.png" alt="Renders and free-body diagrams of 1:1 and 2:1 load splits" loading="lazy">
+      <figcaption><b>Moving the pivot changes the split.</b> Top: two UR5 arms share the load equally. Bottom: a UR10 takes two thirds and a UR5 takes one third.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Design</h2>
+    <figure class="fl">
+      <img src="media/design-annotated.png" alt="Annotated render of the whiffletree gripper" loading="lazy">
+      <figcaption><b>The gripper.</b> 1) Tool changer, 2) 3-DOF passive joint, 3) I-beam linkage, 4) central pivot joint, 5) suction cups.</figcaption>
+    </figure>
+    <div class="text">
+      <ul>
+        <li>
+<b>3-DOF passive joints at each end.</b> Rotary shafts allow up to 100° of rotation about x and y, and a turntable allows full rotation about z. Slots in the beam let each joint slide about 5 mm, so the arms do not need to move in perfect sync.</li>
+        <li>
+<b>Stiff I-beam linkage.</b> Machined aluminum, about 13 in long.</li>
+        <li>
+<b>Tool changers on both ends.</b> ATI QC-11 tool changers let the arms attach and detach the gripper on their own, with up to 1100 N of locking force.</li>
+        <li>
+<b>Swappable grasping tool.</b> The center joint takes suction cups (used here), an electromagnet for ferrous parts, or a parallel-jaw gripper.</li>
+        <li>
+<b>Light.</b> About 1 kg for the whiffletree, and 2 kg with the tool changers.</li>
+        <li>
+<b>Payload.</b> About 300 N, limited by the four suction cups. More cups raise it.</li>
+        <li>
+<b>Two prototype rounds.</b> The first round was 3D printed. The final gripper was machined from aluminum.</li>
+      </ul>
+    </div>
+    <figure class="fl">
+      <img src="media/passive-joint.png" alt="3-DOF passive joint and sliding slots" loading="lazy">
+      <figcaption><b>Passive joint.</b> It rotates about all three axes, and slots in the beam absorb small position errors.</figcaption>
+    </figure>
+    <figure class="fm">
+      <img src="media/prototype-annotated.jpg" alt="Annotated photo of the machined prototype on two arms" loading="lazy">
+      <figcaption><b>Machined prototype.</b> Mounted on the two arms, with wrist force sensors added for measurement.</figcaption>
+    </figure>
+    <figure class="fl">
+      <video src="media/tool-changer-pickup.mp4" muted loop playsinline data-auto aria-label="Both arms pick up the gripper with their tool changers"></video>
+      <figcaption><b>Self-attach.</b> Both arms pick up the gripper with their tool changers, with no human help (1.5x speed).</figcaption>
+    </figure>
+    <figure class="fl">
+      <img src="media/grippers.png" alt="Suction cup, electromagnet and parallel-jaw grasping tools" loading="lazy">
+      <figcaption><b>Grasping tools.</b> The center joint accepts suction cups, an electromagnet, or a parallel-jaw gripper.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Control without inverse kinematics or force feedback</h2>
+    <div class="text">
+      <p>The whiffletree handles load balance, so the controller has one job. It keeps the two end-effectors a fixed distance apart while it moves them to the goal.</p>
+      <p>The two arms have 12 actuated joints. The controller, developed by Konrad Ahlin at GTRI, combines an artificial potential field (APF) planner with a Jacobian-transpose controller.</p>
+      <p>Attractive forces pull each end-effector toward its goal. A stronger attractive force holds the distance between them. The controller maps these forces to joint accelerations and integrates them to joint velocities:</p>
+      <div class="eq"><math display="block" aria-label="theta double dot i equals minus k v i times theta dot i plus beta i times J i transpose times d Psi i over d x i, for i equals 1 and 2"><msub><mover accent="true"><mi>θ</mi><mo>¨</mo></mover><mi>i</mi></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mrow><mi>v</mi><mo>,</mo><mi>i</mi></mrow></msub><msub><mover accent="true"><mi>θ</mi><mo>˙</mo></mover><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub><msubsup><mi>J</mi><mi>i</mi><mi>T</mi></msubsup><mfrac><mrow><mi>d</mi><msub><mi>Ψ</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></math></div>
+      <p>This needs no inverse kinematics, so it runs in real time on a desktop PC with ROS.</p>
+    </div>
+    <figure class="fs">
+      <img src="media/control-apf.png" alt="APF attractive forces on the two arms" loading="lazy">
+      <figcaption><b>Potential-field control.</b> One attractive force holds the arm-to-arm distance. A sequence of goal forces moves both arms along the path.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Experiment</h2>
+    <div class="text">
+      <p>Two UR5 arms were mounted 1.3 m apart. The task had three phases:</p>
+      <ol>
+        <li>Pick up the gripper with the tool changers.</li>
+        <li>Grasp a 7 kg box with the suction cups and carry it to a cart about 0.8 m away.</li>
+        <li>Release the box and return home.</li>
+      </ol>
+      <p>A Robotiq FT300 force sensor on each wrist recorded the forces. The sensors measured the result only and were never used in control.</p>
+      <p>The dual-arm part took 45 s, and the full run took 70 s. Full-speed video with narration is on <a href="https://www.youtube.com/watch?v=PxlWbcDmUJg" rel="external nofollow noopener" target="_blank">YouTube</a>.</p>
+    </div>
+    <figure class="fl">
+      <video src="media/full-run-4x.mp4" poster="media/hero.jpg" controls muted playsinline preload="metadata" aria-label="Full experiment at 4x speed"></video>
+      <figcaption><b>The full run at 4x speed.</b> Tool pickup, grasp, carry, release, and return.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Both arms carried about half the load</h2>
+    <div class="text">
+      <p>During the carry, each arm held about 32 N, well under its 46.1 N vertical limit. Without the whiffletree, an uneven split of the 68.7 N load could easily pass that limit.</p>
+      <p>Sideways forces were small and close between the two arms, because both moved slowly and in sync.</p>
+      <p class="tcap"><b>Table 1.</b> Carry results.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+<th>Metric</th>
+<th class="n">Value</th>
+</tr></thead>
+          <tbody>
+            <tr>
+<td>Box mass</td>
+<td class="n">7 kg (68.7 N)</td>
+</tr>
+            <tr>
+<td>Rated payload per UR5</td>
+<td class="n">5 kg</td>
+</tr>
+            <tr>
+<td>Vertical limit per arm, with wrist sensor</td>
+<td class="n">46.1 N</td>
+</tr>
+            <tr>
+<td>Measured vertical force per arm</td>
+<td class="n"><b>≈32 N, about half the load</b></td>
+</tr>
+            <tr>
+<td>Force sensing used in control</td>
+<td class="n">None</td>
+</tr>
+            <tr>
+<td>Dual-arm task time</td>
+<td class="n">45 s</td>
+</tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <img src="media/force-z-phase2.png" alt="Vertical force on each arm during the carry, both near 32 N" loading="lazy">
+        <figcaption><b>During the carry.</b> Vertical force on each arm with the 7 kg box. The magenta line is the difference between the arms.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/force-z-full.png" alt="Vertical force on each arm over the full run" loading="lazy">
+        <figcaption><b>Over the full run.</b> Phase 1: tool pickup. Phase 2: carry. Phase 3: release.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <div class="text">
+      <p><b>Smaller workspace.</b> The end-effectors must stay a fixed distance apart, so the shared workspace is smaller than one arm's. This applies to any method that carries a rigid object with two arms. A mobile base could expand it.</p>
+      <p><b>Level end-effectors.</b> The balance works when the whiffletree's vertical axis lines up with gravity, so both end-effectors stay level during the carry.</p>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <div class="text">
+      <div class="cite-h">
+<h2>BibTeX</h2>
+<button class="copy" id="copyBib" type="button">Copy</button>
+</div>
+<pre><code id="bib">@article{kim2021whiffletree,
+  title   = {Enhancing Payload Capacity with Dual-Arm Manipulation and Adaptable Mechanical Intelligence},
+  author  = {Kim, Raymond and Balakirsky, Stephen and Ahlin, Konrad and Marcum, Matthew and Mazumdar, Anirban},
+  journal = {ASME Journal of Mechanisms and Robotics},
+  volume  = {13},
+  number  = {2},
+  pages   = {021012},
+  year    = {2021},
+  doi     = {10.1115/1.4049442}
+}</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Acknowledgments</h2>
+    <div class="text">
+      <p class="fine">Advised by Anirban Mazumdar and Stephen Balakirsky. Funded by GTRI's IRAD program. Thanks to collaborators at GTRI and the DART Lab.</p>
+    </div>
+  </section>
+
+  <footer>Layout follows the Nerfies project page template.</footer>
+</div>
+
+<script>
+{
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-auto]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }
+    }, { threshold: 0.35 });
+    vids.forEach(v => vio.observe(v));
+  } else {
+    vids.forEach(v => { v.controls = true; });
+  }
+  const b = document.getElementById('copyBib');
+  const code = document.getElementById('bib');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(code);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Selected, press Ctrl+C';
+    }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2500);
+  });
+}
+</script>
+</body>
+</html>
