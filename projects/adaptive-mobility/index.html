@@ -6,380 +6,323 @@ layout: null
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adaptive Mobility Project</title>
+<title>Robots That Change Their Own Shoes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday-professional: a researcher's project page, calm and exact
-   IDEA an engineering drawing sheet: cobalt title block, white paper figures with corner marks, redline numbers
-   PICTURE the swap-then-walk loop, large, framed as Fig. 1 inside the cobalt band
-   COLOUR cobalt #1240e0 field, white paper, near-black ink, redline #d9361e for the numbers that matter
-   TYPE Space Grotesk for titles and figures, Inter for text
-   LAYOUT laptop: title across the top, video full width beneath, sections text left and figures right. phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mute:light-dark(#4a5068,#a3aac2);--cob:#1240e0;--cobink:light-dark(#1240e0,#8aa5ff);--zone:light-dark(#eef2ff,#111a36);--red:light-dark(#d9361e,#ff7a63);--rule:light-dark(#cdd6f4,#28325a);--paper:#ffffff}
+/* Nerfies-style project page: one centered column, 960px media and 800px text; same order on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--link:light-dark(#3273dc,#8ab4ff);--btn:light-dark(#363636,#e6e8ee);--btnink:light-dark(#ffffff,#111318);--soft:light-dark(#f5f5f5,#1b1e27);--rule:light-dark(#e3e3e3,#2b303c);--hi:light-dark(#c0392b,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.fig-n,.num{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
-a{color:var(--cobink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
 img,video{max-width:100%;display:block}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.note{background:var(--zone);color:var(--mute);font-size:13.5px;padding:8px max(5vw,16px)}
-.note .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.note b{color:var(--ink);font-weight:600}
-.hero{background:var(--cob);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
-.hero a{color:#fff}
-.top{max-width:940px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;font-weight:700}
-.paper{font-size:18px;line-height:1.4;margin:0 0 10px;color:#dfe6ff;text-wrap:balance}
-.authors,.venue{margin:0;color:#dfe6ff;font-size:15.5px}
-.venue{margin-top:6px}
-.authors b{color:#fff}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid #fff;border-radius:6px;text-decoration:none;font-weight:600;font-size:15px;color:#fff}
-.btn:hover{background:#fff;color:var(--cob)}
-.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.sheet{position:relative;background:var(--paper);padding:10px;margin:0}
-.sheet::before,.sheet::after,.sheet>.c1,.sheet>.c2{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--cob)}
-.sheet::before{top:-8px;left:-8px;border-right:0;border-bottom:0}
-.sheet::after{top:-8px;right:-8px;border-left:0;border-bottom:0}
-.sheet>.c1{bottom:-8px;left:-8px;border-right:0;border-top:0}
-.sheet>.c2{bottom:-8px;right:-8px;border-left:0;border-top:0}
-.hero .sheet{margin-top:clamp(22px,3vw,36px)}
-.hero .sheet::before,.hero .sheet::after,.hero .sheet>.c1,.hero .sheet>.c2{border-color:#fff}
-.sheet video,.sheet img{width:100%;height:auto}
-.cap{display:flex;gap:12px;align-items:baseline;color:#3a4058;font-size:14px;line-height:1.45;padding:10px 4px 2px;border-top:1px solid #d7ddf2;margin-top:10px}
-.fig-n{color:var(--cob);font-weight:600;white-space:nowrap;font-size:14px;flex:none}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1.5px solid var(--ink)}
-.figs div{padding:18px 18px 16px;border-left:1px solid var(--rule)}
-.figs div:first-child{border-left:0;padding-left:0}
-.num{display:block;font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
-.num.r{color:var(--red)}
-.figs small{display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:6px}
-.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:32px}
-.intro p{margin:0 0 12px}
-h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
-h3{font-size:22px;line-height:1.2;margin:22px 0 8px}
-.part{padding-block:clamp(36px,5vw,64px);border-top:1.5px solid var(--ink);margin-top:clamp(36px,5vw,64px)}
-.ref{margin:0 0 22px;color:var(--mute);font-size:15px;max-width:70ch}
-.ref b{color:var(--cobink);font-weight:600}
-.sec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start;margin-bottom:clamp(28px,4vw,44px)}
-.sec p{margin:0 0 12px;max-width:62ch}
-.sec ul{margin:0 0 12px;padding-left:20px}
-.sec li{margin-bottom:8px}
-.col{display:grid;gap:30px}
-.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px;margin-bottom:clamp(28px,4vw,44px)}
-.scroll{overflow-x:auto}
-table.res{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 14px}
-.res th,.res td{border-bottom:1px solid var(--rule);padding:9px 8px;text-align:left;white-space:nowrap}
-.res td:first-child,.res th:first-child{white-space:normal}
-.res thead th{border-bottom:1.5px solid var(--ink);font-weight:600}
-.res td.n,.res th.n{text-align:right;font-variant-numeric:tabular-nums}
-.hl{color:var(--red);font-weight:600}
-.bloop{background:var(--zone);padding:clamp(20px,3vw,32px);border-radius:4px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,48px);align-items:center}
-.bloop p{margin:0 0 10px}
-pre{background:var(--zone);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:4px;margin:0}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
+.text{max-width:800px;margin:0 auto}
+header{padding:clamp(36px,6vw,72px) 0 8px;text-align:center}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--head);margin:0 0 18px;font-weight:700;text-wrap:balance}
+.authors{font-size:clamp(16px,2vw,19px);margin:0 0 6px}
+.authors a,.authors span{white-space:nowrap}
+.authors sup{font-size:.62em}
+.affil{color:var(--mute);margin:0 0 4px;font-size:16px}
+.venue{font-size:17px;margin:6px 0 0;color:var(--head);font-weight:500}
+.prior{font-size:14.5px;color:var(--mute);margin:8px auto 0;max-width:680px}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:500;font-size:15.5px}
+.btn:hover{text-decoration:none;opacity:.85}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.teaser{margin:28px 0 8px}
+.teaser video{width:100%;border-radius:6px;background:#000}
+.lede{text-align:center;font-size:17px;margin:12px auto 0;max-width:760px}
+section{padding:clamp(30px,5vw,52px) 0 0}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.2;color:var(--head);text-align:center;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:20px;color:var(--head);margin:28px 0 10px;font-weight:600}
+p{margin:0 0 14px}
+.abs p{text-align:justify;hyphens:auto}
+figure{margin:22px 0 26px}
+figure img,figure video{width:100%;border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:10px;text-align:center;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pair figure{margin:12px 0 18px}
+.math{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center;font-size:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;white-space:nowrap}
+.scroll{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;margin:0 auto;font-size:15.5px;min-width:min(100%,520px)}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{border-top:2px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{color:var(--hi);font-weight:600}
+.tcap{font-size:15px;color:var(--mute);text-align:center;margin:0 0 8px}
+.tcap b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+pre{background:var(--soft);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;border-radius:6px;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .cite-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.copy{min-height:44px;padding:0 16px;border:1.5px solid var(--cobink);color:var(--cobink);background:transparent;border-radius:6px;font:600 15px Inter,sans-serif;cursor:pointer}
-.copy:hover{background:var(--cobink);color:var(--bg)}
-.ack{max-width:70ch}
-footer{background:var(--cob);color:#fff;font-size:14.5px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:900px){.sec,.intro,.bloop{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--rule)}}
-@media(max-width:600px){.figs div{padding:14px 10px 12px}.res{font-size:13px}.res th,.res td{padding:7px 5px}}
+.cite-h h2{margin:0;text-align:left}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--btn);background:transparent;color:var(--ink);font:500 15px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btn);color:var(--btnink)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:clamp(40px,6vw,64px);padding:26px 0 36px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.abs p{text-align:left}table{font-size:14px}th,td{padding:7px 8px}}
+.eq{background:var(--soft);border-radius:6px;padding:12px 16px;margin:4px 0 16px;overflow-x:auto;text-align:center}
+.eq math{font-size:20px}
+.teaser img{display:block;width:100%;height:auto;border-radius:6px}
+figure.narrow img{max-width:380px;margin:0 auto}
+.pi{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.pi sup{margin-right:2px}
+.btn.soon{opacity:.55;cursor:default}
+figure.portrait video{max-width:400px;margin:0 auto}
+.venue{margin:2px 0 0;color:var(--mute);font-size:15px}
+.teaser figure,.teaser img.small{max-width:760px;margin:0 auto}
+figure.narrow-wide img{max-width:727px;margin:0 auto}
+ol{margin:0 0 14px;padding-left:22px}
+.sub{font-size:clamp(16px,2vw,19px);color:var(--mute);margin:-8px auto 14px;max-width:760px;text-wrap:balance}
+.ref{text-align:center;color:var(--mute);font-size:15px;margin:-8px auto 18px;max-width:760px}
+.ref b{color:var(--ink)}
+figure.fs{max-width:480px;margin-inline:auto}
+figure.fm{max-width:640px;margin-inline:auto}
+figure.fl{max-width:800px;margin-inline:auto}
+.kn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin:26px auto 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kn div{padding:14px 12px;text-align:center}
+.kn div+div{border-left:1px solid var(--rule)}
+.kn b{display:block;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--head)}
+.kn small{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:4px}
+@media(max-width:640px){.kn{grid-template-columns:repeat(2,minmax(0,1fr))}.kn div:nth-child(3){border-left:0}.kn div:nth-child(n+3){border-top:1px solid var(--rule)}}
 </style>
 </head>
 <body>
-{% include topbar.html width="calc(1240px + 2 * max(5vw,16px))" pad="max(5vw,16px)" %}
+{% include topbar.html width="960px" %}
 
-
-
-<header class="hero band">
-  <div class="wrap">
-    <div class="top">
-      <h1>Robots That Change Their Own Shoes</h1>
-      <p class="paper">Manipulation-driven adaptation for efficient and versatile mobile robots</p>
-      <p class="authors"><b>Raymond Kim</b>, Anirban Mazumdar, and collaborators</p>
-      <p class="venue"><i>Ph.D. thesis</i>, Georgia Tech, 2023. Papers at ICRA 2020, ASME JMR 2021, and IEEE/ASME AIM 2023.</p>
-      <div class="btns">
-        <a class="btn" href="https://repository.gatech.edu/entities/publication/02401365-5037-4d5e-9027-2c5f40909150">Ph.D. Thesis</a>
-        <a class="btn" href="https://spectrum.ieee.org/little-wheeled-robot-puts-on-new-shoes-to-go-offroad">IEEE Spectrum</a>
-        <a class="btn" href="#citation">BibTeX</a>
-      </div>
+<div class="wrap">
+  <header>
+    <h1>Robots That Change Their Own Shoes</h1>
+    <p class="sub">Manipulation-driven adaptation for efficient and versatile mobile robots</p>
+    <p class="authors"><span><b>Raymond Kim</b>,</span> <span>Anirban Mazumdar,</span> <span>and collaborators</span></p>
+    <p class="affil">Georgia Institute of Technology</p>
+    <p class="venue"><i>Ph.D. thesis</i>, 2023 · ICRA 2020 · ASME JMR 2021 · IEEE/ASME AIM 2023</p>
+    <div class="btns">
+      <a class="btn" href="https://repository.gatech.edu/entities/publication/02401365-5037-4d5e-9027-2c5f40909150"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5"/></svg>Ph.D. Thesis</a>
+      <a class="btn" href="https://spectrum.ieee.org/little-wheeled-robot-puts-on-new-shoes-to-go-offroad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v14H6l-2 2zm3 4v2h10V8zm0 4v2h7v-2z"/></svg>IEEE Spectrum</a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zm3 4v2h10V8zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg>BibTeX</a>
     </div>
-    <figure class="sheet">
-      <i class="c1"></i><i class="c2"></i>
+  </header>
+
+  <div class="teaser">
+    <figure class="fl" style="margin:0 auto">
       <video src="media/card-swap-walk.mp4" poster="media/card-poster.jpg" muted loop playsinline data-auto aria-label="The robot's arm attaches legs to its wheels, then the robot walks"></video>
-      <figcaption class="cap"><span class="fig-n">Fig. 1</span><span>The robot's arm swaps its wheels for legs, then it walks.</span></figcaption>
     </figure>
+    <p class="lede"><b>The arm changes the robot's shoes.</b> The robot's own arm swaps its wheels for legs, then it walks.</p>
   </div>
-</header>
 
-<main class="band">
-  <div class="wrap">
-    <div class="figs">
-      <div><span class="num">~10x</span><small>less energy per meter on wheels than on legs, on concrete</small></div>
-      <div><span class="num">820 J</span><small>to attach all six legs, about 30 m of driving on wheels</small></div>
-      <div><span class="num r">265 kg</span><small>pulled on concrete with anchors, 38x the robot's 7 kg mass</small></div>
-      <div><span class="num">33%</span><small>less time and power swapping one pair instead of all six</small></div>
+  <div class="kn">
+    <div><b>~10x</b><small>less energy per meter on wheels than on legs, on concrete</small></div>
+    <div><b>820 J</b><small>to attach all six legs, about 30 m of driving on wheels</small></div>
+    <div><b>265 kg</b><small>pulled on concrete with anchors, 38x the robot's 7 kg mass</small></div>
+    <div><b>33%</b><small>less time and power swapping one pair instead of all six</small></div>
+  </div>
+
+  <section class="abs">
+    <h2>In short</h2>
+    <div class="text">
+      <p>People change shoes for different ground: cleats, ice skates, flippers. This robot does the same thing with its own arm.</p>
+      <p>Wheels are efficient on flat ground but fail at curbs, logs, and tall grass. Legs get over those obstacles but use far more energy. Instead of picking one, the robot carries both and swaps them when the terrain changes.</p>
+      <p>The same arm later swaps anchors that let a 7 kg robot pull loads many times its own mass on concrete, grass, mud, sand, and ice.</p>
     </div>
+    <figure class="fl">
+      <img src="media/idea-grid.jpg" alt="Four photos: wheels on flat ground, legs over logs, the arm swapping a propulsor, and a sand propulsor on sand" loading="lazy">
+      <figcaption><b>The idea.</b> (a) Wheels for flat ground. (b) Legs for obstacles. (c) The arm swaps propulsors. (d) A sand propulsor for soft ground.</figcaption>
+    </figure>
+  </section>
 
-    <div class="intro">
-      <div>
-        <h2>In short</h2>
-        <p>People change shoes for different ground: cleats, ice skates, flippers. This robot does the same thing with its own arm.</p>
-        <p>Wheels are efficient on flat ground but fail at curbs, logs, and tall grass. Legs get over those obstacles but use far more energy. Instead of picking one, the robot carries both and swaps them when the terrain changes.</p>
-        <p>The same arm later swaps anchors that let a 7 kg robot pull loads many times its own mass on concrete, grass, mud, sand, and ice.</p>
+  <section id="propulsors">
+    <h2>Swappable propulsors</h2>
+    <p class="ref"><b>ICRA 2020.</b> <a href="https://doi.org/10.1109/ICRA40945.2020.9197061">Using Manipulation to Enable Adaptive Ground Mobility</a></p>
+    <div class="text">
+      <p>A propulsor is anything that moves the robot: a wheel, a leg, a sand paddle, a fin. Each one fits the same hub, so the arm can swap them.</p>
+    </div>
+    <figure class="fs">
+      <img src="media/propulsor-framework.png" alt="One hub with four propulsor types" loading="lazy">
+      <figcaption><b>One hub, many propulsors.</b> The hub is black and the propulsors are red: a) wheel, b) leg, c) sand paddle, d) fin.</figcaption>
+    </figure>
+    <div class="text">
+      <p>The design had to meet three requirements:</p>
+      <ul>
+        <li><b>Hold tight while driving.</b> Permanent magnets give a strong hold.</li>
+        <li><b>Come off easily for the arm.</b> Pulling a magnet straight off takes 9.5 N. Tilting it first takes about 0.2 N, and then it lifts away. So the arm tilts, slides, and lifts instead of pulling.</li>
+        <li><b>Use no power while attached.</b> Magnets need no power to hold.</li>
+      </ul>
+      <p>A T-slot on each hub locks the propulsor so it cannot fly off. A steel plate inside the slot pulls the propulsor into place, so the arm does not need precise placement.</p>
+    </div>
+    <figure class="fl">
+      <img src="media/magnet-detach.png" alt="Static analysis of the magnet detachment" loading="lazy">
+      <figcaption><b>Tilt, then lift.</b> Tilting the propulsor takes far less force than pulling it straight off.</figcaption>
+    </figure>
+    <figure class="fm">
+      <video src="media/v1-prototype.mp4" poster="media/v1-prototype-poster.jpg" muted loop playsinline data-auto aria-label="First working prototype driving outdoors"></video>
+      <figcaption><b>First prototype.</b> The first robot with a working mount (2x speed).</figcaption>
+    </figure>
+  </section>
+
+  <section id="efficiency">
+    <h2>Wheels for efficiency, legs for versatility</h2>
+    <p class="ref"><b>ASME JMR 2021.</b> <a href="https://doi.org/10.1115/1.4051094">Increasing Mobile Robot Efficiency and Versatility Through Manipulation-Driven Adaptation</a>. Featured in <a href="https://spectrum.ieee.org/little-wheeled-robot-puts-on-new-shoes-to-go-offroad">IEEE Spectrum</a>.</p>
+    <div class="text">
+      <p>The second robot has a machined chassis, metal-geared motors, a stronger arm, and an onboard computer with a custom motor controller. It drove at full speed on concrete, grass, gravel, and forest floor, first on wheels and then on legs.</p>
+    </div>
+    <figure class="fl">
+      <video src="media/terrain-tests.mp4" poster="media/terrain-tests-poster.jpg" muted loop playsinline data-auto aria-label="Wheels and legs tested on many terrains"></video>
+      <figcaption><b>Terrain tests.</b> The robot on wheels and on legs (3x speed).</figcaption>
+    </figure>
+    <div class="text">
+      <p class="tcap"><b>Table 1.</b> Cost of transport (lower is better).</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Mode</th><th class="n">Concrete</th><th class="n">Grass</th><th class="n">Gravel</th><th class="n">Forest</th></tr></thead>
+          <tbody>
+            <tr><td>Wheels</td><td class="n">0.435</td><td class="n">0.693</td><td class="n">0.779</td><td class="n hi">Failed</td></tr>
+            <tr><td>Legs</td><td class="n">4.639</td><td class="n">5.015</td><td class="n">5.363</td><td class="n">5.793</td></tr>
+          </tbody>
+        </table>
       </div>
-      <figure class="sheet">
-        <i class="c1"></i><i class="c2"></i>
-        <img src="media/idea-grid.jpg" alt="Four photos: wheels on flat ground, legs over logs, the arm swapping a propulsor, and a sand propulsor on sand">
-        <figcaption class="cap"><span class="fig-n">Fig. 2</span><span>(a) Wheels for flat ground. (b) Legs for obstacles. (c) The arm swaps propulsors. (d) A sand propulsor for soft ground.</span></figcaption>
+      <p>Wheels either work very efficiently or fail completely. They stopped at the curb, at logs, and in tall grass. Legs used about ten times more energy per meter but crossed all of them.</p>
+    </div>
+    <figure class="fl">
+      <img src="media/wheel-leg-modes.jpg" alt="The robot in wheel mode and leg mode" loading="lazy">
+      <figcaption><b>Two modes.</b> a) Wheel mode. b) Leg mode.</figcaption>
+    </figure>
+    <div class="text">
+      <h3>Swapping all six</h3>
+      <p>The arm attaches all six legs in 80 s and detaches them in 80 s.</p>
+      <p>Attaching took <b>820 J</b> and detaching took <b>840 J</b>. Each is about what the robot uses to drive 30 m on wheels. So switching to legs and back pays off when it saves a detour of more than about 60 m.</p>
+    </div>
+    <figure class="fl">
+      <video src="media/swap-six-legs.mp4" poster="media/swap-six-legs-poster.jpg" muted loop playsinline data-auto aria-label="The arm attaches six legs, then detaches them"></video>
+      <figcaption><b>Six legs on, six legs off.</b> Attaching on concrete, then detaching on leaves (4x speed).</figcaption>
+    </figure>
+    <figure>
+      <img src="media/swap-sequence.jpg" alt="Photo sequence of attaching and detaching a leg" loading="lazy">
+      <figcaption><b>One swap, step by step.</b> Top: grasp a stored leg, pull it free, place it on the wheel, slide to lock. Bottom: the reverse.</figcaption>
+    </figure>
+  </section>
+
+  <section id="climbing">
+    <h2>Fewer swaps, and using the arm to climb</h2>
+    <p class="ref"><b>Ph.D. thesis.</b> Wheel-wheg hybrid locomotion and center-of-mass shifting</p>
+    <div class="text">
+      <p>Swapping six propulsors takes time. The third configuration drives on four wheels and carries two wheel-legs (whegs) that turn only when an obstacle appears.</p>
+      <p>Swapping a single pair cut swap time and power by <b>33%</b>.</p>
+    </div>
+    <figure class="fm">
+      <img src="media/wheel-wheg-annotated.jpg" alt="Wheel-wheg robot with labeled propulsors" loading="lazy">
+      <figcaption><b>Wheel-wheg hybrid.</b> Four wheels, two whegs, and room to carry one more pair.</figcaption>
+    </figure>
+    <figure class="fl">
+      <video src="media/wheel-wheg-hybrid.mp4" poster="media/wheel-wheg-hybrid-poster.jpg" muted loop playsinline data-auto aria-label="Wheel-wheg robot over logs and grass, then failing at a curb"></video>
+      <figcaption><b>Out in the field.</b> Over logs and through tall grass, then failing at a curb (2x speed).</figcaption>
+    </figure>
+    <div class="text">
+      <p>At a tall curb, the arm's weight tips the robot backward. The fix is to move the arm. I modeled the climb, found the arm pose that gives the largest forward moment, and tested it in simulation and on hardware.</p>
+    </div>
+    <div class="pair">
+      <figure>
+        <video src="media/curb-sim.mp4" poster="media/curb-sim-poster.jpg" muted loop playsinline data-auto aria-label="Simulation: default arm pose stalls, shifted pose climbs"></video>
+        <figcaption><b>Simulation.</b> With a 0.15 m curb, the default arm pose stalls and the shifted pose climbs (1.5x).</figcaption>
+      </figure>
+      <figure>
+        <video src="media/curb-climb.mp4" poster="media/curb-climb-poster.jpg" muted loop playsinline data-auto aria-label="The real robot climbs a curb by shifting its arm"></video>
+        <figcaption><b>Hardware.</b> The real robot climbs the curb by shifting its arm (1.5x).</figcaption>
       </figure>
     </div>
+    <figure class="fl">
+      <img src="media/more-propulsors.jpg" alt="Sand propulsor on sand and spike propulsor on a slippery surface" loading="lazy">
+      <figcaption><b>More propulsors.</b> From the same framework: a sand paddle, and spikes for slippery surfaces.</figcaption>
+    </figure>
+  </section>
 
-    <!-- Paper 1 -->
-    <section class="part" id="propulsors">
-      <h2>Swappable propulsors</h2>
-      <p class="ref"><b>ICRA 2020.</b> <a href="https://doi.org/10.1109/ICRA40945.2020.9197061">Using Manipulation to Enable Adaptive Ground Mobility</a></p>
-      <div class="sec">
-        <div>
-          <p>A propulsor is anything that moves the robot: a wheel, a leg, a sand paddle, a fin. Each one fits the same hub, so the arm can swap them.</p>
-          <p>The design had to meet three requirements:</p>
-          <ul>
-            <li><b>Hold tight while driving.</b> Permanent magnets give a strong hold.</li>
-            <li><b>Come off easily for the arm.</b> Pulling a magnet straight off takes 9.5 N. Tilting it first takes about 0.2 N, and then it lifts away. So the arm tilts, slides, and lifts instead of pulling.</li>
-            <li><b>Use no power while attached.</b> Magnets need no power to hold.</li>
-          </ul>
-          <p>A T-slot on each hub locks the propulsor so it cannot fly off. A steel plate inside the slot pulls the propulsor into place, so the arm does not need precise placement.</p>
-        </div>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/propulsor-framework.png" alt="One hub with four propulsor types">
-          <figcaption class="cap"><span class="fig-n">Fig. 3</span><span>One hub (black), many propulsors (red): a) wheel, b) leg, c) sand paddle, d) fin.</span></figcaption>
-        </figure>
-      </div>
-      <div class="row2">
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/magnet-detach.png" alt="Static analysis of the magnet detachment">
-          <figcaption class="cap"><span class="fig-n">Fig. 4</span><span>Tilting the propulsor takes far less force than pulling it straight off.</span></figcaption>
-        </figure>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/v1-prototype.mp4" poster="media/v1-prototype-poster.jpg" muted loop playsinline data-auto aria-label="First working prototype driving outdoors"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 5</span><span>The first prototype with a working mount (2x speed).</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Paper 2 -->
-    <section class="part" id="efficiency">
-      <h2>Wheels for efficiency, legs for versatility</h2>
-      <p class="ref"><b>ASME JMR 2021.</b> <a href="https://doi.org/10.1115/1.4051094">Increasing Mobile Robot Efficiency and Versatility Through Manipulation-Driven Adaptation</a>. Featured in <a href="https://spectrum.ieee.org/little-wheeled-robot-puts-on-new-shoes-to-go-offroad">IEEE Spectrum</a>.</p>
-      <div class="sec">
-        <div>
-          <p>The second robot has a machined chassis, metal-geared motors, a stronger arm, and an onboard computer with a custom motor controller. It drove at full speed on concrete, grass, gravel, and forest floor, first on wheels and then on legs.</p>
-          <p><b>Cost of transport</b> (lower is better):</p>
-          <div class="scroll">
-            <table class="res">
-              <thead><tr><th>Mode</th><th class="n">Concrete</th><th class="n">Grass</th><th class="n">Gravel</th><th class="n">Forest</th></tr></thead>
-              <tbody>
-                <tr><td>Wheels</td><td class="n">0.435</td><td class="n">0.693</td><td class="n">0.779</td><td class="n hl">Failed</td></tr>
-                <tr><td>Legs</td><td class="n">4.639</td><td class="n">5.015</td><td class="n">5.363</td><td class="n">5.793</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>Wheels either work very efficiently or fail completely. They stopped at the curb, at logs, and in tall grass. Legs used about ten times more energy per meter but crossed all of them.</p>
-        </div>
-        <div class="col">
-          <figure class="sheet">
-            <i class="c1"></i><i class="c2"></i>
-            <video src="media/terrain-tests.mp4" poster="media/terrain-tests-poster.jpg" muted loop playsinline data-auto aria-label="Wheels and legs tested on many terrains"></video>
-            <figcaption class="cap"><span class="fig-n">Fig. 6</span><span>Terrain tests on wheels and on legs (3x speed).</span></figcaption>
-          </figure>
-          <figure class="sheet">
-            <i class="c1"></i><i class="c2"></i>
-            <img src="media/wheel-leg-modes.jpg" alt="The robot in wheel mode and leg mode">
-            <figcaption class="cap"><span class="fig-n">Fig. 7</span><span>a) Wheel mode. b) Leg mode.</span></figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="sec">
-        <div>
-          <h3>Swapping all six</h3>
-          <p>The arm attaches all six legs in 80 s and detaches them in 80 s.</p>
-          <p>Attaching took <b>820 J</b> and detaching took <b>840 J</b>. Each is about what the robot uses to drive 30 m on wheels. So switching to legs and back pays off when it saves a detour of more than about 60 m.</p>
-        </div>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/swap-six-legs.mp4" poster="media/swap-six-legs-poster.jpg" muted loop playsinline data-auto aria-label="The arm attaches six legs, then detaches them"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 8</span><span>Attaching six legs on concrete, then detaching them on leaves (4x speed).</span></figcaption>
-        </figure>
-      </div>
-      <figure class="sheet" style="margin-bottom:8px">
-        <i class="c1"></i><i class="c2"></i>
-        <img src="media/swap-sequence.jpg" alt="Photo sequence of attaching and detaching a leg">
-        <figcaption class="cap"><span class="fig-n">Fig. 9</span><span>Top: grasp a stored leg, pull it free, place it on the wheel, slide to lock. Bottom: the reverse.</span></figcaption>
+  <section id="anchors">
+    <h2>Anchors for heavy payloads</h2>
+    <p class="ref"><b>IEEE/ASME AIM 2023.</b> <a href="https://doi.org/10.1109/AIM46323.2023.10196251">Increasing Mobile Robot Tethered Payload Transport Capacity Through Multipurpose Manipulation</a></p>
+    <div class="text">
+      <p>A small robot can pull a lot on concrete, but on sand its wheels just spin. On sand, the 7 kg robot slipped while pulling only 15 kg.</p>
+      <p>The fix is to anchor the robot and pull the load in with a winch. Different ground needs a different anchor, so the arm swaps anchors just like propulsors.</p>
+    </div>
+    <figure class="fm">
+      <video src="media/sand-slip.mp4" poster="media/sand-slip-poster.jpg" muted loop playsinline data-auto aria-label="Wheels alone slip on sand"></video>
+      <figcaption><b>The problem.</b> Wheels alone slip on sand (1.5x speed).</figcaption>
+    </figure>
+    <div class="pair">
+      <figure>
+        <img src="media/payload-concept.jpg" alt="Four-step payload transport concept" loading="lazy">
+        <figcaption><b>The plan.</b> 1) The arm attaches the payload. 2) An anchor is set. 3) The arm swaps anchors for a new surface. 4) The robot pulls on that surface.</figcaption>
       </figure>
-    </section>
+      <figure>
+        <img src="media/anchor-designs.png" alt="Four anchor designs" loading="lazy">
+        <figcaption><b>Four anchors.</b> a) Microspines for concrete and grass. b) Macrospines for mud. c) Adhesive rubber for ice. d) A sand paddle for sand.</figcaption>
+      </figure>
+    </div>
+    <figure class="fl">
+      <video src="media/anchors-surfaces.mp4" poster="media/anchors-surfaces-poster.jpg" muted loop playsinline data-auto aria-label="Each anchor pulling a cart on its intended surface"></video>
+      <figcaption><b>Anchors at work.</b> Each anchor on its intended surface (5x speed).</figcaption>
+    </figure>
+    <div class="text">
+      <p class="tcap"><b>Table 2.</b> Maximum payload with the best anchor for each surface (7 kg robot).</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Surface</th><th class="n">Payload</th><th class="n">Times body mass</th></tr></thead>
+          <tbody>
+            <tr><td>Concrete</td><td class="n"><b>265 kg</b></td><td class="n"><b>38x</b></td></tr>
+            <tr><td>Ice</td><td class="n">195 kg</td><td class="n">28x</td></tr>
+            <tr><td>Mud</td><td class="n">115 kg</td><td class="n">16x</td></tr>
+            <tr><td>Grass</td><td class="n">115 kg</td><td class="n">16x</td></tr>
+            <tr><td>Sand</td><td class="n">60 kg</td><td class="n">8x</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>No single anchor works everywhere, which is why the robot swaps them.</p>
+    </div>
+    <figure class="fs">
+      <img src="media/traction-vs-anchors.png" alt="Bar chart: normalized friction with wheels alone and with the best anchor on five surfaces" loading="lazy">
+      <figcaption><b>Traction gain.</b> Normalized friction with wheels alone (blue) and with the best anchor (orange).</figcaption>
+    </figure>
+    <div class="text">
+      <h3>Doing it autonomously</h3>
+      <p>The robot finds the payload with a camera on its arm and a fiducial tag, drives to it, and uses the arm to lock the payload to the vehicle. Then it backs away, sets its anchors, and pulls the payload in with the winch.</p>
+    </div>
+    <figure class="fl">
+      <video src="media/autonomous-transport.mp4" poster="media/autonomous-transport-poster.jpg" muted loop playsinline data-auto aria-label="Autonomous payload transport"></video>
+      <figcaption><b>Autonomous payload transport</b> (6x speed overall).</figcaption>
+    </figure>
+    <figure class="fm">
+      <img src="media/prototype-v3.jpg" alt="Prototype with winch, arm, camera, payload lock and anchors labeled" loading="lazy">
+      <figcaption><b>The anchor robot.</b> Winch, 6-DoF arm with camera, payload lock, and space for a spare pair of anchors.</figcaption>
+    </figure>
+    <figure class="fl">
+      <video src="media/anchor-swap.mp4" poster="media/anchor-swap-poster.jpg" muted loop playsinline data-auto aria-label="The arm swaps a pair of anchors on sand"></video>
+      <figcaption><b>Anchor swap.</b> Swapping a pair of anchors on sand (6x speed).</figcaption>
+    </figure>
+  </section>
 
-    <!-- Thesis only -->
-    <section class="part" id="climbing">
-      <h2>Fewer swaps, and using the arm to climb</h2>
-      <p class="ref"><b>Ph.D. thesis.</b> Wheel-wheg hybrid locomotion and center-of-mass shifting</p>
-      <div class="sec">
-        <div>
-          <p>Swapping six propulsors takes time. The third configuration drives on four wheels and carries two wheel-legs (whegs) that turn only when an obstacle appears.</p>
-          <p>Swapping a single pair cut swap time and power by <b>33%</b>.</p>
-          <p>At a tall curb, though, the arm's weight tips the robot backward. The fix is to move the arm. I modeled the climb, found the arm pose that gives the largest forward moment, and tested it in simulation and on hardware.</p>
-        </div>
-        <div class="col">
-          <figure class="sheet">
-            <i class="c1"></i><i class="c2"></i>
-            <video src="media/wheel-wheg-hybrid.mp4" poster="media/wheel-wheg-hybrid-poster.jpg" muted loop playsinline data-auto aria-label="Wheel-wheg robot over logs and grass, then failing at a curb"></video>
-            <figcaption class="cap"><span class="fig-n">Fig. 10</span><span>Over logs and through tall grass, then failing at a curb (2x speed).</span></figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="row2">
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/curb-sim.mp4" poster="media/curb-sim-poster.jpg" muted loop playsinline data-auto aria-label="Simulation: default arm pose stalls, shifted pose climbs"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 11</span><span>Simulation with a 0.15 m curb: the default arm pose stalls, the shifted pose climbs (1.5x).</span></figcaption>
-        </figure>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/curb-climb.mp4" poster="media/curb-climb-poster.jpg" muted loop playsinline data-auto aria-label="The real robot climbs a curb by shifting its arm"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 12</span><span>The real robot climbs the curb by shifting its arm (1.5x).</span></figcaption>
-        </figure>
-      </div>
-      <div class="row2">
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/wheel-wheg-annotated.jpg" alt="Wheel-wheg robot with labeled propulsors">
-          <figcaption class="cap"><span class="fig-n">Fig. 13</span><span>Four wheels, two whegs, and room to carry one more pair.</span></figcaption>
-        </figure>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/more-propulsors.jpg" alt="Sand propulsor on sand and spike propulsor on a slippery surface">
-          <figcaption class="cap"><span class="fig-n">Fig. 14</span><span>More propulsors from the same framework: a sand paddle, and spikes for slippery surfaces.</span></figcaption>
-        </figure>
-      </div>
-    </section>
+  <section id="bloopers">
+    <h2>Bloopers</h2>
+    <div class="text">
+      <p style="text-align:center">Early prototypes did not always hold together. Sound on.</p>
+    </div>
+    <figure class="fm">
+      <video src="media/bloopers.mp4" poster="media/bloopers-poster.jpg" controls playsinline preload="metadata" aria-label="Blooper reel of early prototypes falling apart"></video>
+      <figcaption><b>Bloopers.</b> Early prototypes losing legs and falling over.</figcaption>
+    </figure>
+  </section>
 
-    <!-- Paper 3 -->
-    <section class="part" id="anchors">
-      <h2>Anchors for heavy payloads</h2>
-      <p class="ref"><b>IEEE/ASME AIM 2023.</b> <a href="https://doi.org/10.1109/AIM46323.2023.10196251">Increasing Mobile Robot Tethered Payload Transport Capacity Through Multipurpose Manipulation</a></p>
-      <div class="sec">
-        <div>
-          <p>A small robot can pull a lot on concrete, but on sand its wheels just spin. On sand, the 7 kg robot slipped while pulling only 15 kg.</p>
-          <p>The fix is to anchor the robot and pull the load in with a winch. Different ground needs a different anchor, so the arm swaps anchors just like propulsors.</p>
-        </div>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/sand-slip.mp4" poster="media/sand-slip-poster.jpg" muted loop playsinline data-auto aria-label="Wheels alone slip on sand"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 15</span><span>Wheels alone slip on sand (1.5x speed).</span></figcaption>
-        </figure>
-      </div>
-      <div class="row2">
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/payload-concept.jpg" alt="Four-step payload transport concept">
-          <figcaption class="cap"><span class="fig-n">Fig. 16</span><span>1) The arm attaches the payload. 2) An anchor is set. 3) The arm swaps anchors for a new surface. 4) The robot pulls on that surface.</span></figcaption>
-        </figure>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/anchor-designs.png" alt="Four anchor designs">
-          <figcaption class="cap"><span class="fig-n">Fig. 17</span><span>a) Microspines for concrete and grass. b) Macrospines for mud. c) Adhesive rubber for ice. d) A sand paddle for sand.</span></figcaption>
-        </figure>
-      </div>
-      <div class="sec">
-        <div>
-          <p><b>Maximum payload</b> with the best anchor for each surface (7 kg robot):</p>
-          <div class="scroll">
-            <table class="res">
-              <thead><tr><th>Surface</th><th class="n">Payload</th><th class="n">Times body mass</th></tr></thead>
-              <tbody>
-                <tr><td>Concrete</td><td class="n hl">265 kg</td><td class="n">38x</td></tr>
-                <tr><td>Ice</td><td class="n">195 kg</td><td class="n">28x</td></tr>
-                <tr><td>Mud</td><td class="n">115 kg</td><td class="n">16x</td></tr>
-                <tr><td>Grass</td><td class="n">115 kg</td><td class="n">16x</td></tr>
-                <tr><td>Sand</td><td class="n">60 kg</td><td class="n">8x</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>No single anchor works everywhere, which is why the robot swaps them.</p>
-        </div>
-        <div class="col">
-          <figure class="sheet">
-            <i class="c1"></i><i class="c2"></i>
-            <video src="media/anchors-surfaces.mp4" poster="media/anchors-surfaces-poster.jpg" muted loop playsinline data-auto aria-label="Each anchor pulling a cart on its intended surface"></video>
-            <figcaption class="cap"><span class="fig-n">Fig. 18</span><span>Each anchor on its intended surface (5x speed).</span></figcaption>
-          </figure>
-          <figure class="sheet">
-            <i class="c1"></i><i class="c2"></i>
-            <img src="media/traction-vs-anchors.png" alt="Bar chart: normalized friction with wheels alone and with the best anchor on five surfaces">
-            <figcaption class="cap"><span class="fig-n">Fig. 19</span><span>Normalized friction with wheels alone (blue) and with the best anchor (orange).</span></figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="sec">
-        <div>
-          <h3>Doing it autonomously</h3>
-          <p>The robot finds the payload with a camera on its arm and a fiducial tag, drives to it, and uses the arm to lock the payload to the vehicle.</p>
-          <p>Then it backs away, sets its anchors, and pulls the payload in with the winch.</p>
-        </div>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/autonomous-transport.mp4" poster="media/autonomous-transport-poster.jpg" muted loop playsinline data-auto aria-label="Autonomous payload transport"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 20</span><span>Autonomous payload transport (6x speed overall).</span></figcaption>
-        </figure>
-      </div>
-      <div class="row2">
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <img src="media/prototype-v3.jpg" alt="Prototype with winch, arm, camera, payload lock and anchors labeled">
-          <figcaption class="cap"><span class="fig-n">Fig. 21</span><span>The anchor robot: winch, 6-DoF arm with camera, payload lock, and space for a spare pair of anchors.</span></figcaption>
-        </figure>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/anchor-swap.mp4" poster="media/anchor-swap-poster.jpg" muted loop playsinline data-auto aria-label="The arm swaps a pair of anchors on sand"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 22</span><span>Swapping a pair of anchors on sand (6x speed).</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="part" id="bloopers">
-      <div class="bloop">
-        <div>
-          <h2>Bloopers</h2>
-          <p>Early prototypes did not always hold together.</p>
-          <p style="color:var(--mute);font-size:15px">Sound on.</p>
-        </div>
-        <figure class="sheet">
-          <i class="c1"></i><i class="c2"></i>
-          <video src="media/bloopers.mp4" poster="media/bloopers-poster.jpg" controls playsinline preload="metadata" aria-label="Blooper reel of early prototypes falling apart"></video>
-          <figcaption class="cap"><span class="fig-n">Fig. 23</span><span>Early prototypes losing legs and falling over.</span></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="part" id="thanks">
-      <div class="ack">
-        <h2>Acknowledgments</h2>
-        <p>Advised by Anirban Mazumdar at the DART Lab, Georgia Tech. Thanks to the students who worked on this project: Alex DeBate, Avi Balakirsky, Varun Madabushi, Eric Dong, David Booker-Earley, Eemil Harkonen, Edward Diller, and Alex Siegel.</p>
-      </div>
-    </section>
-
-    <section class="part" id="citation">
-      <div class="cite-h"><h2 style="margin:0">Citation</h2><button class="copy" id="copyBib" type="button">Copy BibTeX</button></div>
+  <section id="bibtex">
+    <div class="text">
+      <div class="cite-h"><h2>BibTeX</h2><button class="copy" id="copyBib" type="button">Copy</button></div>
 <pre><code id="bib">@phdthesis{kim2023adaptation,
   title  = {Manipulation-Driven Adaptation for Enhancing Mobile Robot Efficiency and Versatility},
   author = {Kim, Raymond},
@@ -415,13 +358,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   year      = {2023},
   doi       = {10.1109/AIM46323.2023.10196251}
 }</code></pre>
-    </section>
-  </div>
-</main>
+    </div>
+  </section>
 
-<footer class="band">
-  <div class="wrap"><span>Raymond Kim, Ph.D.</span><span>Robotics researcher</span></div>
-</footer>
+  <section>
+    <h2>Acknowledgments</h2>
+    <div class="text">
+      <p class="fine">Advised by Anirban Mazumdar at the DART Lab, Georgia Tech. Thanks to the students who worked on this project: Alex DeBate, Avi Balakirsky, Varun Madabushi, Eric Dong, David Booker-Earley, Eemil Harkonen, Edward Diller, and Alex Siegel.</p>
+    </div>
+  </section>
+
+  <footer>Layout follows the Nerfies project page template.</footer>
+</div>
 
 <script>
 {
@@ -448,7 +396,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
       b.textContent = 'Selected, press Ctrl+C';
     }
-    setTimeout(() => { b.textContent = 'Copy BibTeX'; }, 2500);
+    setTimeout(() => { b.textContent = 'Copy'; }, 2500);
   });
 }
 </script>
