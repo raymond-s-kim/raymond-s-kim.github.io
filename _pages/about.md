@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Roboticist · Mechanical Engineer · Senior Member of Technical Staff, <a href='https://www.sandia.gov/'>Sandia National Laboratories</a>
+subtitle: Roboticist · R&amp;D Mechanical Engineer · Senior Member of Technical Staff, <a href='https://www.sandia.gov/'>Sandia National Laboratories</a>
 
 profile:
   align: right
