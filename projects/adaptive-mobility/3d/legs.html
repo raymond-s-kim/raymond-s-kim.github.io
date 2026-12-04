@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Six-leg robot: leg swap in 3D</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#363636,#dfe2ea);--head:light-dark(#1f1f1f,#f3f4f8);--mute:light-dark(#6a6a6a,#a3a9b8);--soft:light-dark(#f5f6f8,#1a1d25);--rule:light-dark(#e3e3e3,#2b303c);--accent:light-dark(#b509ac,#2698ba);--stage:light-dark(#eef1f5,#171a21);--ok:light-dark(#1d7f45,#5fd08f);--bad:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;background:var(--stage);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s;pointer-events:none}
+#poster.gone{opacity:0}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);color:var(--mute);font-size:14px;white-space:nowrap;pointer-events:none}
+.tools{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 20px);z-index:2}
+#chip{position:absolute;left:10px;top:10px;font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);color:var(--ok);max-width:calc(100% - 20px);z-index:2}
+#chip.bad{color:var(--bad);border-color:var(--bad)}
+#step{position:absolute;left:10px;bottom:10px;max-width:min(560px,calc(100% - 20px));margin:0;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--rule);font-size:14px;font-weight:500;color:var(--head);z-index:1}
+#step:empty{display:none}
+.hint{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--mute);pointer-events:none}
+button{font:inherit;font-size:13.5px;font-weight:500;color:var(--head);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 13px;cursor:pointer;min-height:34px}
+button:hover,button[aria-pressed=true],button[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{position:absolute;right:10px;top:56px;bottom:10px;width:260px;overflow:auto;background:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:12px 12px 6px;z-index:3}
+.panel[hidden]{display:none}
+.panel h2{font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.j{margin:0 0 9px}
+.j label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--head)}
+.j label span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.j input{width:100%;accent-color:var(--accent);margin:4px 0 0}
+.j.blocked input{accent-color:var(--bad)}
+@media(max-width:760px){.hint{display:none}}
+.panel:not([hidden])~.hint{display:none}
+@media(max-width:560px){#chip:not(.bad){display:none}#chip{top:auto;bottom:52px}button{font-size:12.5px;padding:5px 10px;min-height:32px}#step{font-size:13px}.panel{left:10px;width:auto;top:52px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="poster" alt="The six-leg robot with its arm holding a leg beside a raised wheel">
+  <script>
+  (() => { let t = null; try { t = window.parent.document.documentElement.getAttribute('data-theme'); } catch (e) {}
+    const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (t) document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('poster').src = dark ? 'legs-poster-dark.jpg' : 'legs-poster.jpg'; })();
+  </script>
+  <div id="status">Loading the 3D model…</div>
+  <div id="chip" role="status" aria-live="polite">Collision check on</div>
+  <div class="tools">
+    <button id="demo" type="button" aria-pressed="false">Play demo</button>
+    <button id="home" type="button">Home</button>
+    <button id="shapes" type="button" aria-pressed="false">Collision shapes</button>
+    <button id="jointsBtn" type="button" aria-expanded="false" aria-controls="panel">Joints</button>
+  </div>
+  <p id="step" aria-live="polite"></p>
+  <aside class="panel" id="panel" hidden><h2>Joints</h2></aside>
+  <div class="hint">Drag to rotate · scroll to zoom · right-drag to pan</div>
+</div>
+<script type="module">
+import { THREE, OrbitControls, URDFLoader, MeshBVH } from './lib3d.min.js';
+const BASE = './legs';
+/* Kinematics only: link and joint frames, axes and limits. No masses, inertia or source files. */
+const URDF_TEXT = "<robot name=\"robot\"><link name=\"base_link\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/base_link.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/base_link_collision.STL\" /></geometry></collision></link><link name=\"link1\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link1.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link1_collision.STL\" /></geometry></collision></link><joint name=\"id_11\" type=\"continuous\"><origin xyz=\"0 0 0.0454999999999998\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"link1\" /><axis xyz=\"0 0 1\" /></joint><link name=\"link2\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link2.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link2_collision.STL\" /></geometry></collision></link><joint name=\"id_12\" type=\"continuous\"><origin xyz=\"0 0 0.0350552822522092\" rpy=\"1.5707963267949 0 0\" /><parent link=\"link1\" /><child link=\"link2\" /><axis xyz=\"0 0 -1\" /></joint><link name=\"link3\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link3.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link3_collision.STL\" /></geometry></collision></link><joint name=\"id_13\" type=\"continuous\"><origin xyz=\"0.090110564504418 0 0\" rpy=\"0 0 0\" /><parent link=\"link2\" /><child link=\"link3\" /><axis xyz=\"0 0 -1\" /></joint><link name=\"link4\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link4.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link4_collision.STL\" /></geometry></collision></link><joint name=\"id_14\" type=\"continuous\"><origin xyz=\"0.0901105645044181 0 0\" rpy=\"0 0 0\" /><parent link=\"link3\" /><child link=\"link4\" /><axis xyz=\"0 0 -1\" /></joint><link name=\"link5\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link5.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link5_collision.STL\" /></geometry></collision></link><joint name=\"id_15\" type=\"continuous\"><origin xyz=\"0.0522027642765609 0 -0.000221129008836544\" rpy=\"1.57079632679489 0 -1.5707963267949\" /><parent link=\"link4\" /><child link=\"link5\" /><axis xyz=\"0 0 -1\" /></joint><link name=\"link6\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link6.STL\" /></geometry><material name=\"\"><color rgba=\"0.752941176470588 0.752941176470588 0.752941176470588 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link6_collision.STL\" /></geometry></collision></link><joint name=\"id_16\" type=\"continuous\"><origin xyz=\"0 0 -0.0884775179756482\" rpy=\"0 1.5707963267949 0\" /><parent link=\"link5\" /><child link=\"link6\" /><axis xyz=\"0 0 -1\" /></joint><link name=\"link7\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link7.STL\" /></geometry><material name=\"\"><color rgba=\"0.792156862745098 0.819607843137255 0.933333333333333 1\" /></material></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/link7_collision.STL\" /></geometry></collision></link><joint name=\"id_17\" type=\"continuous\"><origin xyz=\"0.0967500000000001 0 -0.000100000000000114\" rpy=\"3.14159265358979 0 0\" /><parent link=\"link6\" /><child link=\"link7\" /><axis xyz=\"1 0 0\" /></joint><link name=\"wheel_rear_left\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_rear_left.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_rear_left_collision.STL\" /></geometry></collision></link><joint name=\"rear_left_joint\" type=\"continuous\"><origin xyz=\"0.047 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_rear_left\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"wheel_middle_left\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_middle_left.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_middle_left_collision.STL\" /></geometry></collision></link><joint name=\"middle_left_joint\" type=\"continuous\"><origin xyz=\"0.1985 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_middle_left\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"wheel_front_left\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_front_left.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_front_left_collision.STL\" /></geometry></collision></link><joint name=\"front_left_joint\" type=\"continuous\"><origin xyz=\"0.35 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_front_left\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"wheel_rear_right\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_rear_right.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_rear_right_collision.STL\" /></geometry></collision></link><joint name=\"rear_right_joint\" type=\"continuous\"><origin xyz=\"0.047 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_rear_right\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"wheel_middle_right\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_middle_right.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_middle_right_collision.STL\" /></geometry></collision></link><joint name=\"middle_right_joint\" type=\"continuous\"><origin xyz=\"0.1985 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_middle_right\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"wheel_front_right\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_front_right.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/wheel_front_right_collision.STL\" /></geometry></collision></link><joint name=\"front_right_joint\" type=\"continuous\"><origin xyz=\"0.35 0 -0.0332\" rpy=\"0 0 0\" /><parent link=\"base_link\" /><child link=\"wheel_front_right\" /><axis xyz=\"0 -1 0\" /></joint><link name=\"finger_p\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/finger_p.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/finger_p_collision.STL\" /></geometry></collision></link><joint name=\"finger_p_joint\" type=\"prismatic\"><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><parent link=\"link6\" /><child link=\"finger_p\" /><axis xyz=\"0 1 0\" /><limit lower=\"-0.0185\" upper=\"0.031\" effort=\"10\" velocity=\"1\" /></joint><link name=\"finger_n\"><visual><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/finger_n.STL\" /></geometry></visual><collision><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><geometry><mesh filename=\"package://p/meshes/finger_n_collision.STL\" /></geometry></collision></link><joint name=\"finger_n_joint\" type=\"prismatic\"><origin xyz=\"0 0 0\" rpy=\"0 0 0\" /><parent link=\"link6\" /><child link=\"finger_n\" /><axis xyz=\"0 -1 0\" /><limit lower=\"-0.0185\" upper=\"0.031\" effort=\"10\" velocity=\"1\" /></joint></robot>";
+/* Follow the light or dark theme of the page around this frame. */
+let gridMat = null;
+const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const applyGrid = () => { if (gridMat) gridMat.opacity = isDark() ? 0.22 : 0.55; };
+const syncTheme = () => { let t = null; try { t = window.parent.document.documentElement.getAttribute('data-theme'); } catch (e) {} if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); applyGrid(); };
+syncTheme(); try { new MutationObserver(syncTheme).observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+const poster = document.getElementById('poster');
+
+const ARM = [
+  ['id_11', 'base yaw'], ['id_12', 'shoulder'], ['id_13', 'elbow'], ['id_14', 'wrist pitch'],
+  ['id_15', 'wrist roll'], ['id_16', 'wrist bend'], ['id_17', 'tool roll'],
+];
+const GRIP = 'gripper';
+const WHEELS = ['rear_left', 'middle_left', 'front_left', 'rear_right', 'middle_right', 'front_right'];
+/* Each leg: the wheel it is on, which mesh, and its pose in the wheel frame (mount block in the slot at the wheel center). */
+const LEGS = {
+  rl: ['rear_left', 'leg_left', 0.1809], ml: ['middle_left', 'leg_left', 0.2119], fl: ['front_left', 'leg_left', 0.1809],
+  rr: ['rear_right', 'leg_right', -0.1809], mr: ['middle_right', 'leg_right', -0.2119], fr: ['front_right', 'leg_right', -0.1809],
+};
+const SIDES = Object.fromEntries(Object.entries(LEGS).map(([k, v]) => [k, `wheel_${v[0]}`]));   /* the wheel link of each leg */
+const legMatrix = (ty) => new THREE.Matrix4().set(0, 0, 1, 0.0073, 0, -1, 0, ty, 1, 0, 0, -0.041, 0, 0, 0, 1);
+const NICE = { base_link: 'chassis', finger_p: 'finger', finger_n: 'finger' };
+WHEELS.forEach((w) => { NICE[`wheel_${w}`] = `${w.replace('_', ' ')} wheel`; });
+Object.entries(LEGS).forEach(([k, v]) => { NICE[`leg_${k}`] = `${v[0].replace('_', ' ')} leg`; });
+const nice = (n) => NICE[n] || n.replace(/_/g, ' ');
+const HOME = Array(14).fill(0);
+/* Swap demo. q: 7 arm joints in degrees, finger travel in mm (jaw gap = 37 + 2 x travel), then the six wheel joints in degrees (order as in WHEELS). t: seconds to move there. h: seconds to hold.
+   ev: events on arrival (attach or detach a wheg, or clear the contacts that were allowed at the grasp).
+   Every move is checked for collisions at load, with the wheg on the gripper when it is carried. */
+let DEMO = [
+  { q: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 0, h: 1, say: 'Home pose. The robot stands on six legs.' },
+  { q: [0, -75, -30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 2.2, h: 0.3, say: 'The arm lifts clear.' },
+  { q: [0, -75, -30, 30, 0, 0, 0, 0, 180, 180, 180, 180, 180, 180], t: 3.2, h: 0.5, say: 'All six wheels turn 180°, so their slots open upward. The robot settles onto its wheels.' },
+  { q: [71.32, -98.86, 88.13, 21.11, -151.77, 68.72, 0, -3, 180, 180, 180, 180, 180, 180], t: 2.6, h: 0.1, say: 'The gripper lines up with the upper part of the left middle leg.' },
+  { q: [71.28, -92.65, 121.45, -18.21, -151.7, 68.58, 0, -3, 180, 180, 180, 180, 180, 180], t: 1, h: 0.2 },
+  { q: [66.87, -89.45, 114.92, -12.79, -152.66, 63.79, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [63.14, -85.79, 108.05, -7.73, -153.54, 59.72, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [59.64, -81.35, 100.42, -2.9, -154.47, 55.96, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0.2 },
+  { q: [59.64, -81.35, 100.42, -2.9, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.6, h: 0.3, ev: ['attach:ml'], say: 'The fingers close on the leg.' },
+  { q: [59.64, -82.81, 96.78, 2.2, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -83.82, 92.72, 7.27, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -84.39, 88.23, 12.33, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -84.52, 84.55, 16.14, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0.2, say: 'The arm slides the leg up the slot.' },
+  { q: [62.31, -65.73, 53.15, 35.69, -158.14, 60.47, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0 },
+  { q: [63.48, -52.66, 30.64, 48.49, -159.85, 62.66, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0.2, say: 'It tilts the leg away from the wheel face.' },
+  { q: [65.29, -50.65, 18.78, 57.76, -159.03, 64.4, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0 },
+  { q: [67.22, -48.39, 7.37, 65.59, -158.5, 66.37, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 1.4, ev: ['clear:ml'], say: 'The leg is off. Now it goes back on.' },
+  { q: [65.29, -50.65, 18.78, 57.76, -159.03, 64.4, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0 },
+  { q: [63.48, -52.66, 30.64, 48.49, -159.85, 62.66, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0.2, ev: ['mate:ml'] },
+  { q: [62.31, -65.73, 53.15, 35.69, -158.14, 60.47, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0 },
+  { q: [59.64, -84.52, 84.55, 16.14, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0, say: 'It tilts the leg back and slides it down the slot.' },
+  { q: [59.64, -84.39, 88.23, 12.33, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -83.82, 92.72, 7.27, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -82.81, 96.78, 2.2, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [59.64, -81.35, 100.42, -2.9, -154.47, 55.96, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0.3, ev: ['detach:ml'] },
+  { q: [59.64, -81.35, 100.42, -2.9, -154.47, 55.96, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.6, h: 0.2, ev: ['clear:ml'], say: 'The fingers open.' },
+  { q: [63.14, -85.79, 108.05, -7.73, -153.54, 59.72, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [66.87, -89.45, 114.92, -12.79, -152.66, 63.79, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [71.28, -92.65, 121.45, -18.21, -151.7, 68.58, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [71.32, -98.86, 88.13, 21.11, -151.77, 68.72, 0, -3, 180, 180, 180, 180, 180, 180], t: 1, h: 0.1 },
+  { q: [0, -75, -30, 30, 0, 0, 0, 0, 180, 180, 180, 180, 180, 180], t: 2.4, h: 0.3 },
+  { q: [-71.44, -98.9, 88.26, 20.95, 151.75, -68.85, 0, -3, 180, 180, 180, 180, 180, 180], t: 2.6, h: 0.1, say: 'The gripper lines up with the upper part of the right middle leg.' },
+  { q: [-71.4, -92.61, 121.53, -18.38, 151.67, -68.71, 0, -3, 180, 180, 180, 180, 180, 180], t: 1, h: 0.2 },
+  { q: [-66.98, -89.43, 115, -12.95, 152.64, -63.92, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [-63.25, -85.78, 108.12, -7.87, 153.52, -59.84, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [-59.75, -81.34, 100.49, -3.03, 154.44, -56.08, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0.2 },
+  { q: [-59.75, -81.34, 100.49, -3.03, 154.44, -56.08, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.6, h: 0.3, ev: ['attach:mr'], say: 'The fingers close on the leg.' },
+  { q: [-59.75, -82.81, 96.86, 2.07, 154.44, -56.08, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -83.83, 92.81, 7.14, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -84.41, 88.32, 12.2, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -84.54, 84.65, 16.01, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0.2, say: 'The arm slides the leg up the slot.' },
+  { q: [-62.41, -65.78, 53.26, 35.58, 158.11, -60.57, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0 },
+  { q: [-63.58, -52.71, 30.77, 48.39, 159.8, -62.76, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0.2, say: 'It tilts the leg away from the wheel face.' },
+  { q: [-65.39, -50.74, 18.97, 57.63, 158.99, -64.49, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0 },
+  { q: [-67.32, -48.47, 7.54, 65.48, 158.45, -66.46, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 1.4, ev: ['clear:mr'], say: 'The leg is off. Now it goes back on.' },
+  { q: [-65.39, -50.74, 18.97, 57.63, 158.99, -64.49, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0 },
+  { q: [-63.58, -52.71, 30.77, 48.39, 159.8, -62.76, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.7, h: 0.2, ev: ['mate:mr'] },
+  { q: [-62.41, -65.78, 53.26, 35.58, 158.11, -60.57, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0 },
+  { q: [-59.75, -84.54, 84.65, 16.01, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.45, h: 0, say: 'It tilts the leg back and slides it down the slot.' },
+  { q: [-59.75, -84.41, 88.32, 12.2, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -83.83, 92.81, 7.14, 154.44, -56.07, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -82.81, 96.86, 2.07, 154.44, -56.08, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0 },
+  { q: [-59.75, -81.34, 100.49, -3.03, 154.44, -56.08, 0, -8.2, 180, 180, 180, 180, 180, 180], t: 0.4, h: 0.3, ev: ['detach:mr'] },
+  { q: [-59.75, -81.34, 100.49, -3.03, 154.44, -56.08, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.6, h: 0.2, ev: ['clear:mr'], say: 'The fingers open.' },
+  { q: [-63.25, -85.78, 108.12, -7.87, 153.52, -59.84, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [-66.98, -89.43, 115, -12.95, 152.64, -63.92, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [-71.4, -92.61, 121.53, -18.38, 151.67, -68.71, 0, -3, 180, 180, 180, 180, 180, 180], t: 0.5, h: 0 },
+  { q: [-71.44, -98.9, 88.26, 20.95, 151.75, -68.85, 0, -3, 180, 180, 180, 180, 180, 180], t: 1, h: 0.1 },
+  { q: [0, -75, -30, 30, 0, 0, 0, 0, 180, 180, 180, 180, 180, 180], t: 2.4, h: 0.3 },
+  { q: [0, -75, -30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 3.2, h: 0.5, say: 'All six wheels turn back down. The robot stands on its legs again.' },
+  { q: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: 2.2, h: 0.6, say: 'Home pose.' },
+];
+const D2R = Math.PI / 180;
+
+const stage = document.getElementById('stage'), status = document.getElementById('status');
+const panel = document.getElementById('panel'), chip = document.getElementById('chip'), stepEl = document.getElementById('step');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(1.2, 2.0, 1.4); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-1.5, 0.8, -1.0); scene.add(fill);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+const mat = (c, r = 0.6, m = 0.12) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, flatShading: true });
+const MATS = { base: mat(0x4f5663, 0.7), rubber: mat(0x2b2f36, 0.85, 0.02), hub: mat(0x6b7280, 0.6, 0.2), wheg: mat(0x9a3b8f, 0.7, 0.05), arm: mat(0xd4d8df, 0.55, 0.15), tool: mat(0xcad1ee, 0.5) };
+const pickMat = (n) => n === 'base_link' ? MATS.base : /wheel/.test(n) ? MATS.rubber : /link7|finger/.test(n) ? MATS.tool : MATS.arm;
+const COLMAT = new THREE.MeshBasicMaterial({ color: 0xff3366, wireframe: true });
+
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const loadGeo = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
+  const q = new Int16Array(b64(m.p).buffer), pos = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) { const k = i % 3; pos[i] = m.min[k] + (q[i] + 32768) / 65535 * m.range[k]; }
+  const ib = b64(m.i).buffer, g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(ib) : new Uint16Array(ib), 1));
+  g.computeVertexNormals();
+  return g;
+});
+
+const loader = new URDFLoader();
+loader.packages = { p: BASE };
+loader.parseCollision = true;
+loader.loadMeshCb = (path, mgr, material, done) => {
+  const url = path.replace(/\.stl$/i, '.json'), name = url.split('/').pop().replace('.json', '');
+  const isCol = name.endsWith('_collision');
+  mgr.itemStart(url);
+  loadGeo(url).then((g) => {
+    if (isCol) g.boundsTree = new MeshBVH(g);
+    const mesh = new THREE.Mesh(g, isCol ? COLMAT : pickMat(name));
+    mesh.userData.collision = isCol;
+    done(mesh);
+  }).catch((e) => done(null, e)).finally(() => mgr.itemEnd(url));
+};
+/* The two leg meshes (left, and the mirrored right). */
+const whegGeo = Promise.all(['left', 'right'].map((s) => loadGeo(`${BASE}/meshes/leg_${s}.json`)));
+
+let robot = null, playing = false, t0 = 0, home = null;
+const sliders = {}, labels = {}, rows = {};
+const state = {};   /* current accepted values: degrees for arm, mm for gripper */
+
+/* ---------- detachable whegs ---------- */
+const whegs = {};   /* side -> { obj, carried, allowed: Set of collider names it may touch } */
+const makeWheg = (side, g) => {
+  const obj = new THREE.Group(); obj.name = `leg_${side}`; obj.matrixAutoUpdate = true;
+  const vis = new THREE.Mesh(g, MATS.wheg);
+  const gc = g.clone(); gc.boundsTree = new MeshBVH(gc);
+  const col = new THREE.Mesh(gc, COLMAT); col.visible = false; col.userData = { collision: true, wheg: side };
+  obj.add(vis, col);
+  const M = legMatrix(LEGS[side][2]); M.decompose(obj.position, obj.quaternion, obj.scale);
+  robot.links[SIDES[side]].add(obj);
+  whegs[side] = { obj, carried: false, allowed: new Set(), M, pts: g.attributes.position.array };
+};
+
+/* ---------- collision checking ---------- */
+let colliders = [];   /* { name, mesh, arm (fixed links) or side (whegs) } */
+let pairs = [];       /* candidate index pairs; whether a pair is checked now also depends on who carries a wheg */
+const tmp = new THREE.Matrix4();
+const linkOf = (o) => { while (o && !o.isURDFLink) o = o.parent; return o ? o.name : null; };
+const isArm = (c) => (c.side ? whegs[c.side].carried : c.arm);
+const hits = (a, b) => {
+  tmp.copy(b.mesh.matrixWorld).invert().multiply(a.mesh.matrixWorld);
+  return b.mesh.geometry.boundsTree.intersectsGeometry(a.mesh.geometry, tmp);
+};
+const active = (a, b) => {
+  if (!isArm(a) && !isArm(b)) return false;                       /* parts that do not move relative to each other */
+  if (a.side && whegs[a.side].allowed.has(b.name)) return false;   /* contact allowed at the grasp, as in MoveIt's attached objects */
+  if (b.side && whegs[b.side].allowed.has(a.name)) return false;
+  return true;
+};
+const findHit = () => {
+  robot.updateMatrixWorld(true);
+  for (const [i, j] of pairs) {
+    const a = colliders[i], b = colliders[j];
+    if (active(a, b) && hits(a, b)) return isArm(a) ? [a.name, b.name] : [b.name, a.name];   /* moving part first */
+  }
+  return null;
+};
+const setupCollision = () => {
+  robot.traverse((o) => {
+    if (!o.isMesh || !o.userData.collision) return;
+    if (o.userData.wheg) colliders.push({ name: `leg_${o.userData.wheg}`, mesh: o, side: o.userData.wheg });
+    else { const n = linkOf(o); colliders.push({ name: n, mesh: o, arm: !/base_link|wheel/.test(n) }); }
+  });
+  const adjacent = new Set();
+  Object.values(robot.joints).forEach((j) => { const c = j.children.find((x) => x.isURDFLink); if (!c) return; adjacent.add(`${j.parent.name}|${c.name}`); adjacent.add(`${c.name}|${j.parent.name}`); });
+  robot.updateMatrixWorld(true);
+  const skipped = [];
+  for (let i = 0; i < colliders.length; i++) for (let j = i + 1; j < colliders.length; j++) {
+    const a = colliders[i], b = colliders[j];
+    if (a.name === b.name) continue;
+    if (a.side || b.side) { pairs.push([i, j]); continue; }        /* wheg pairs are decided at run time */
+    if (adjacent.has(`${a.name}|${b.name}`)) continue;
+    if (!a.arm && !b.arm) continue;
+    if (hits(a, b)) { skipped.push(`${a.name}–${b.name}`); continue; }   /* touching at home: allowed */
+    pairs.push([i, j]);
+  }
+  window.__collision = { pairs: pairs.length, skipped };
+};
+const touching = (side) => {
+  robot.updateMatrixWorld(true);
+  const w = colliders.find((c) => c.side === side), s = new Set();
+  colliders.forEach((c) => { if (c !== w && hits(w, c)) s.add(c.name); });
+  return s;
+};
+const EV = {
+  attach: (s) => { const W = whegs[s]; robot.updateMatrixWorld(true); robot.links.link6.attach(W.obj); W.carried = true; W.allowed = touching(s); },
+  detach: (s) => { const W = whegs[s]; robot.links[SIDES[s]].add(W.obj); W.M.decompose(W.obj.position, W.obj.quaternion, W.obj.scale); W.carried = false; W.allowed = touching(s); },
+  clear: (s) => { whegs[s].allowed = touching(s); },
+  mate: (s) => { whegs[s].allowed.add(SIDES[s]); },   /* the wheg may touch its own hub while it slides on along the axle */
+};
+const runEvents = (list) => { (list || []).forEach((e) => { const [k, s] = e.split(':'); EV[k](s); }); lockGrip(); };
+const resetWhegs = () => { Object.keys(whegs).forEach((s) => { if (whegs[s].carried) EV.detach(s); whegs[s].allowed = new Set(); }); lockGrip(); };
+const carrying = () => Object.values(whegs).some((W) => W.carried);
+const lockGrip = () => { if (sliders[GRIP]) { sliders[GRIP].disabled = carrying(); rows[GRIP].title = carrying() ? 'The gripper holds a wheg' : ''; } };
+
+/* ---------- ground contact ---------- */
+/* The robot stands on whatever is lowest: the legs on their wheels, or the wheel rims. Keep that point on the ground. */
+let groundY = 0;
+const WHEEL_BOTTOM = -0.0832, _inv = new THREE.Matrix4(), _M = new THREE.Matrix4(), _v = new THREE.Vector3();
+const support = () => {
+  robot.updateMatrixWorld(true); _inv.copy(robot.matrixWorld).invert();
+  let zmin = WHEEL_BOTTOM;
+  for (const W of Object.values(whegs)) {
+    if (W.carried) continue;
+    _M.multiplyMatrices(_inv, W.obj.matrixWorld);
+    const p = W.pts;
+    for (let i = 0; i < p.length; i += 3) { _v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(_M); if (_v.z < zmin) zmin = _v.z; }
+  }
+  return zmin;
+};
+const settle = () => { if (!robot) return; robot.position.y = groundY - support(); robot.updateMatrixWorld(true); };
+
+/* ---------- joints ---------- */
+const apply = (vals) => {
+  ARM.forEach(([n], i) => robot.setJointValue(n, vals[i] * D2R));
+  const g = vals[7] / 1000;
+  robot.setJointValue('finger_p_joint', g); robot.setJointValue('finger_n_joint', g);
+  WHEELS.forEach((w, i) => robot.setJointValue(`${w}_joint`, (vals[8 + i] || 0) * D2R));
+};
+const current = () => [...ARM.map(([n]) => state[n]), state[GRIP], ...WHEELS.map((w) => state[w] || 0)];
+const setState = (v) => { ARM.forEach(([n], i) => (state[n] = v[i])); state[GRIP] = v[7]; WHEELS.forEach((w, i) => (state[w] = v[8 + i] || 0)); };
+const showValues = (vals) => {
+  ARM.forEach(([n], i) => { sliders[n].value = vals[i]; labels[n].textContent = `${Math.round(vals[i])}°`; });
+  sliders[GRIP].value = 37 + 2 * vals[7]; labels[GRIP].textContent = `${Math.round(37 + 2 * vals[7])} mm`;
+};
+let flashT = null;
+const setChip = (hit) => {
+  clearTimeout(flashT);
+  if (hit) {
+    chip.textContent = `Blocked: ${nice(hit[0])} would hit ${nice(hit[1])}`;
+    chip.classList.add('bad');
+    flashT = setTimeout(() => { chip.textContent = 'Collision check on'; chip.classList.remove('bad'); }, 2200);
+  } else { chip.textContent = 'Collision check on'; chip.classList.remove('bad'); }
+};
+/* Try a new configuration; keep it only if collision-free. */
+const tryApply = (vals) => {
+  apply(vals);
+  const hit = findHit();
+  if (hit) { apply(current()); settle(); return hit; }
+  setState(vals); settle();
+  return null;
+};
+
+const addSlider = (name, text, min, max, unit) => {
+  const row = document.createElement('div'); row.className = 'j';
+  row.innerHTML = `<label for="s_${name}"><span>${text}</span><span>0${unit}</span></label><input id="s_${name}" type="range" min="${min}" max="${max}" step="1" value="0" disabled>`;
+  panel.appendChild(row); rows[name] = row;
+  sliders[name] = row.querySelector('input'); labels[name] = row.querySelector('label span:last-child');
+  sliders[name].addEventListener('input', () => {
+    stopDemo();
+    const v = current(); const k = name === GRIP ? 7 : ARM.findIndex(([n]) => n === name); v[k] = name === GRIP ? (+sliders[name].value - 37) / 2 : +sliders[name].value;
+    const hit = tryApply(v);
+    rows[name].classList.toggle('blocked', !!hit);
+    setChip(hit);
+    showValues(current());
+  });
+  sliders[name].addEventListener('change', () => rows[name].classList.remove('blocked'));
+};
+
+/* ---------- demo ---------- */
+const demoBtn = document.getElementById('demo');
+let sched = [], cycle = 1, lastK = -1, lastC = -1;
+const buildSched = () => { let t = 0; sched = DEMO.map((s) => { const a = t + s.t; t = a + s.h; return { start: a - s.t, arrive: a, end: t }; }); cycle = t; };
+const stopDemo = () => { playing = false; demoBtn.textContent = 'Play demo'; demoBtn.setAttribute('aria-pressed', 'false'); };
+demoBtn.addEventListener('click', () => {
+  if (!robot) return;
+  if (playing) return stopDemo();
+  resetWhegs(); lastK = -1; lastC = -1;
+  playing = true; t0 = performance.now() / 1000; demoBtn.textContent = 'Pause demo'; demoBtn.setAttribute('aria-pressed', 'true');
+});
+document.getElementById('home').addEventListener('click', () => {
+  if (!robot) return; stopDemo(); resetWhegs(); stepEl.textContent = '';
+  tryApply(HOME); showValues(current()); setChip(null); touched = false; frame();
+});
+const shapesBtn = document.getElementById('shapes');
+shapesBtn.addEventListener('click', () => {
+  const on = shapesBtn.getAttribute('aria-pressed') !== 'true';
+  shapesBtn.setAttribute('aria-pressed', String(on));
+  robot && robot.traverse((o) => { if (o.isURDFCollider || (o.userData && o.userData.wheg)) o.visible = on; });
+});
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const lerp = (A, B, s) => A.map((v, i) => v + (B[i] - v) * s);
+/* Check a straight joint-space move in steps of at most 1 degree and 1 mm. */
+const segmentHit = (A, B) => {
+  const n = Math.max(8, Math.ceil(Math.max(...A.map((v, i) => Math.abs(B[i] - v)))));
+  for (let k = 0; k <= n; k++) { apply(lerp(A, B, k / n)); const h = findHit(); if (h) return { at: +(k / n).toFixed(3), hit: h }; }
+  return null;
+};
+const checkDemo = () => {
+  resetWhegs(); const out = [];
+  apply(DEMO[0].q); robot.updateMatrixWorld(true); runEvents(DEMO[0].ev);
+  for (let k = 1; k < DEMO.length; k++) {
+    out.push(segmentHit(DEMO[k - 1].q, DEMO[k].q));
+    apply(DEMO[k].q); robot.updateMatrixWorld(true); runEvents(DEMO[k].ev);
+  }
+  out.push(segmentHit(DEMO[DEMO.length - 1].q, DEMO[0].q));
+  resetWhegs(); apply(current()); robot.updateMatrixWorld(true);
+  return out;
+};
+
+/* Fit the camera so every demo pose stays in view at the current aspect ratio. */
+let touched = false;
+const frame = () => {
+  if (!home) return;
+  const F = home.dir.clone().negate(), Rt = new THREE.Vector3().crossVectors(F, camera.up).normalize(), U = new THREE.Vector3().crossVectors(Rt, F);
+  const tv = Math.tan(camera.fov * D2R / 2) * 0.94, th = tv * camera.aspect;
+  let d = 0;
+  for (const c of home.corners) {
+    const q = c.clone().sub(home.target), f = q.dot(F);
+    d = Math.max(d, Math.abs(q.dot(U)) / tv - f, Math.abs(q.dot(Rt)) / th - f);
+  }
+  controls.target.copy(home.target); camera.position.copy(home.target).addScaledVector(home.dir, d); controls.update();
+};
+
+let loaded = false;
+try { robot = loader.parse(URDF_TEXT); robot.rotation.x = -Math.PI / 2; scene.add(robot); }
+catch (e) { status.textContent = 'The 3D model could not load.'; console.error(e); }
+loader.manager.onLoad = () => { if (robot && !loaded) { loaded = true; whegGeo.then(init, (e) => { status.textContent = 'The 3D model could not load.'; console.error(e); }); } };
+
+const init = ([gl, gr]) => {
+  const geos = { leg_left: gl, leg_right: gr }; Object.keys(LEGS).forEach((k) => makeWheg(k, geos[LEGS[k][1]]));
+  robot.traverse((o) => { if (o.isURDFCollider) o.visible = false; });
+  ARM.forEach(([n, role]) => {
+    const j = robot.joints[n];
+    const cont = j.jointType === 'continuous' || j.limit.lower === j.limit.upper;
+    const lo = cont ? -180 : Math.max(-180, Math.round(j.limit.lower / D2R)), hi = cont ? 180 : Math.min(180, Math.round(j.limit.upper / D2R));
+    addSlider(n, `${n} · ${role}`, lo, hi, '°'); state[n] = 0;
+  });
+  addSlider(GRIP, 'jaw gap', 0, 99, ' mm'); state[GRIP] = 0;
+  setupCollision();
+  apply(current()); robot.updateMatrixWorld(true);
+  window.__check = checkDemo;   /* run on demand only; the demo was checked offline */
+  buildSched();
+  /* Camera: corners of each visual part in each demo pose, with the wheg carried where the demo carries it. */
+  const corners = [], box = new THREE.Box3();
+  resetWhegs(); apply(DEMO[0].q); runEvents(DEMO[0].ev);
+  DEMO.forEach((s, k) => {
+    apply(s.q); robot.updateMatrixWorld(true); if (k) runEvents(s.ev);
+    robot.traverse((o) => {
+      if (!o.isMesh || o.userData.collision) return;
+      const b = new THREE.Box3().setFromObject(o); box.union(b);
+      for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new THREE.Vector3(x, y, z));
+    });
+  });
+  resetWhegs(); apply(current()); robot.updateMatrixWorld(true);
+  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  apply(HOME); robot.position.y = 0; robot.updateMatrixWorld(true); groundY = support(); const ground = groundY;   /* the legs stand lower than the wheels */
+  const grid = new THREE.GridHelper(1.4, 28, 0x9aa0aa, 0xc5cad2);
+  grid.material.transparent = true; gridMat = grid.material; applyGrid(); grid.position.set(center.x, ground - 0.001, center.z); scene.add(grid);
+  const R = Math.max(size.x, size.y, size.z);
+  home = { target: center.clone(), dir: new THREE.Vector3(0.8, 0.55, 0.32).normalize(), corners };
+  controls.minDistance = R * 0.4; controls.maxDistance = R * 5; frame();
+  controls.addEventListener('start', () => (touched = true));
+  Object.values(sliders).forEach((s) => (s.disabled = false));
+  showValues(current());
+  status.style.display = 'none'; poster.classList.add('gone');
+  window.__ready = true;
+  if (!reduce && DEMO.length > 1) demoBtn.click();
+};
+
+const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!touched) frame(); };
+new ResizeObserver(resize).observe(stage); resize();
+
+const loop = () => {
+  if (robot && playing && DEMO.length > 1) {
+    const T = performance.now() / 1000 - t0, c = Math.floor(T / cycle), t = T - c * cycle;
+    if (c !== lastC) { resetWhegs(); lastC = c; lastK = -1; }
+    let k = sched.findIndex((s) => t < s.end); if (k < 0) k = sched.length - 1;
+    while (lastK < k && sched[lastK + 1].arrive <= t) {    /* fire events at the exact arrival pose */
+      lastK++; apply(DEMO[lastK].q); robot.updateMatrixWorld(true); runEvents(DEMO[lastK].ev);
+    }
+    const s = sched[k], prev = DEMO[(k - 1 + DEMO.length) % DEMO.length].q;
+    let sk = k; while (sk > 0 && !DEMO[sk].say) sk--;   /* caption of the step under way */
+    if (DEMO[sk].say && stepEl.textContent !== DEMO[sk].say) stepEl.textContent = DEMO[sk].say;
+    const v = t < s.arrive ? lerp(prev, DEMO[k].q, ease((t - s.start) / Math.max(DEMO[k].t, 1e-6))) : DEMO[k].q;
+    apply(v); setState(v); showValues(v); settle();
+  }
+  controls.update(); renderer.render(scene, camera);
+};
+/* Draw only while the frame is on screen; keep the demo clock in step while it is off screen. */
+let shown = true, hiddenAt = 0;
+renderer.setAnimationLoop(loop);
+if ('IntersectionObserver' in window) new IntersectionObserver((es) => {
+  const vis = es.some((e) => e.isIntersecting);
+  if (vis === shown) return; shown = vis;
+  if (vis) { if (playing) t0 += (performance.now() - hiddenAt) / 1000; renderer.setAnimationLoop(loop); }
+  else { hiddenAt = performance.now(); renderer.setAnimationLoop(null); }
+}, { threshold: 0.05 }).observe(stage);
+/* Joints drawer */
+const jointsBtn = document.getElementById('jointsBtn');
+jointsBtn.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; jointsBtn.setAttribute('aria-expanded', String(open)); });
+
+window.__seek = (t) => { t0 = performance.now() / 1000 - t; };   /* used only by automated checks */
+</script>
+</body>
+</html>
