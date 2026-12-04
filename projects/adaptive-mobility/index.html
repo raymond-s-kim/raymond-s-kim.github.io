@@ -95,6 +95,12 @@ figure.fl{max-width:800px;margin-inline:auto}
 .kn b{display:block;font-size:clamp(22px,3vw,30px);line-height:1.2;color:var(--head)}
 .kn small{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:4px}
 @media(max-width:640px){.kn{grid-template-columns:repeat(2,minmax(0,1fr))}.kn div:nth-child(3){border-left:0}.kn div:nth-child(n+3){border-top:1px solid var(--rule)}}
+.tabs3d{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tabs3d button{font:inherit;font-size:15px;font-weight:600;padding:7px 16px;min-height:40px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--head);cursor:pointer}
+.tabs3d button[aria-selected=true]{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+.tabs3d button:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.frame3d{display:block;width:100%;aspect-ratio:16/11;border:1px solid var(--rule);border-radius:6px;background:var(--soft)}
+@media(max-width:640px){.frame3d{aspect-ratio:4/5}}
 </style>
 </head>
 <body>
@@ -222,6 +228,14 @@ figure.fl{max-width:800px;margin-inline:auto}
     <figure class="fm">
       <img src="media/wheel-wheg-annotated.jpg" alt="Wheel-wheg robot with labeled propulsors" loading="lazy">
       <figcaption><b>Wheel-wheg hybrid.</b> Four wheels, two whegs, and room to carry one more pair.</figcaption>
+    </figure>
+    <figure class="fl" id="swap3d">
+      <div class="tabs3d" role="tablist" aria-label="Robot to show in 3D">
+        <button type="button" role="tab" id="tab-legs" aria-selected="true" aria-controls="frame3d" data-src="3d/legs.html" data-title="3D demo: the six-leg robot takes off and puts back its middle legs">Six-leg robot</button>
+        <button type="button" role="tab" id="tab-wheg" aria-selected="false" aria-controls="frame3d" data-src="3d/wheg.html" data-title="3D demo: the wheel-wheg robot takes off and puts back its whegs" tabindex="-1">Wheel-wheg robot</button>
+      </div>
+      <iframe id="frame3d" class="frame3d" data-src="3d/legs.html" loading="lazy" role="tabpanel" aria-labelledby="tab-legs" title="3D demo: the six-leg robot takes off and puts back its middle legs"></iframe>
+      <figcaption><b>Both swaps in 3D.</b> Choose a robot, then drag to turn the view. Open Joints to move the arm yourself. Every arm move in the demo was planned with inverse kinematics and checked for collisions.</figcaption>
     </figure>
     <figure class="fl">
       <video src="media/wheel-wheg-hybrid.mp4" poster="media/wheel-wheg-hybrid-poster.jpg" muted loop playsinline data-auto aria-label="Wheel-wheg robot over logs and grass, then failing at a curb"></video>
@@ -387,6 +401,26 @@ figure.fl{max-width:800px;margin-inline:auto}
   } else {
     vids.forEach(v => { v.controls = true; });
   }
+  const tabs = [...document.querySelectorAll('.tabs3d [role=tab]')], frame = document.getElementById('frame3d');
+  const pick = (t) => {
+    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    frame.setAttribute('aria-labelledby', t.id); frame.title = t.dataset.title;
+    frame.dataset.src = t.dataset.src;
+    if (!frame.src.endsWith(t.dataset.src)) frame.src = t.dataset.src;
+  };
+  /* Load the 3D demo only when the reader gets near it. */
+  const go = () => { if (!frame.getAttribute('src')) frame.src = frame.dataset.src; };
+  if ('IntersectionObserver' in window) {
+    const fio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { go(); fio.disconnect(); } }, { rootMargin: '600px 0px' });
+    fio.observe(frame);
+  } else go();
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; pick(n); n.focus(); e.preventDefault();
+    });
+  });
   const b = document.getElementById('copyBib');
   const code = document.getElementById('bib');
   b.addEventListener('click', async () => {
