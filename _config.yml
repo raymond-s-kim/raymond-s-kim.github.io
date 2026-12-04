@@ -10,7 +10,7 @@ cv: /Raymond_Kim_CV.pdf
 
 # For a repo named <username>.github.io, leave baseurl empty.
 # For any other repo name, set baseurl to "/<repo-name>".
-url: ""
+url: "https://raymond-s-kim.github.io"
 baseurl: ""
 
 exclude:
